@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CertRoute — Which Vaccine Certificates Does Your Trip Need?</title>
+<meta name="description" content="Route checker for yellow fever, polio and meningococcal certificates: origin × destination × trip type, with the validity windows and the 2026 rule changes (Uganda, Pakistan's NADRA certificate).">
+<link rel="canonical" href="https://certroute.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CertRoute">
+<meta property="og:title" content="CertRoute — Which Vaccine Certificates Does Your Trip Need?">
+<meta property="og:description" content="Route checker for yellow fever, polio and meningococcal certificates: origin × destination × trip type, with the validity windows and the 2026 rule changes (Uganda, Pakistan's NADRA certificate).">
+<meta property="og:url" content="https://certroute.pages.dev/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CertRoute — Which Vaccine Certificates Does Your Trip Need?">
+<meta name="twitter:description" content="Route checker for yellow fever, polio and meningococcal certificates: origin × destination × trip type, with the validity windows and the 2026 rule changes (Uganda, Pakistan's NADRA certificate).">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CertRoute","url":"https://certroute.pages.dev/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CertRoute certificate checker","applicationCategory":"HealthApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0"},"url":"https://certroute.pages.dev/"}</script>
+</head>
+<body>
+<header class="site-head">
+  <a class="brand" href="/">Cert<span>Route</span></a>
+  <nav><a href="/">Route checker</a><a href="/yellow-fever-matrix/">Yellow fever</a><a href="/polio-leaving-pakistan/">Polio & Pakistan</a><a href="/umrah-hajj-certificates/">Umrah & Hajj</a><a href="/validity-windows/">Validity</a><a href="/about/">About</a></nav>
+</header>
+<main>
+
+<section class="hero">
+  <h1>The right certificates <span>for your route</span></h1>
+  <p class="lede">A yellow fever certificate is not “for Africa” and a polio certificate is not “for Pakistanis” — each belongs to a specific route, with a specific validity window. One wrong date and the paper is worthless at the desk. Check your exact route.</p>
+</section>
+<section class="tool" id="checker">
+  <h2>The route checker</h2>
+  <p>Tell it where you start, where you are going and why. It lists every certificate that route needs — with the validity window that makes it count.</p>
+  <div class="tool-grid">
+    <label>Flying from
+      <select id="cr-origin"></select>
+    </label>
+    <label>Flying to
+      <select id="cr-dest"></select>
+    </label>
+    <label>Trip type
+      <select id="cr-trip"></select>
+    </label>
+  </div>
+  <div id="cr-result" aria-live="polite"></div>
+</section>
+<script src="/assets/js/tool.js"></script>
+<section>
+  <h2>The three certificates that decide boarding</h2>
+  <div class="cards">
+    <div class="card"><h3>Yellow fever</h3><p>Required by risk-country arrivals in most of Africa — and Uganda dropped its requirement in October 2026. <a href="/yellow-fever-matrix/">The matrix →</a></p></div>
+    <div class="card"><h3>Polio — leaving Pakistan</h3><p>A dose 4 weeks–12 months before departure, on the NADRA-integrated certificate enforced at airports since September 2026. <a href="/polio-leaving-pakistan/">Pakistan rules →</a></p></div>
+    <div class="card"><h3>Umrah & Hajj</h3><p>Meningococcal ACYW for every pilgrim, polio for affected-country travellers, both with strict windows. <a href="/umrah-hajj-certificates/">Pilgrim certificates →</a></p></div>
+    <div class="card"><h3>The transit trap</h3><p>A 13-hour transit in the wrong airport can make you an “arrival from a risk country”. <a href="/transit-trap/">How it works →</a></p></div>
+    <div class="card"><h3>Validity windows</h3><p>Yellow fever: life, from day 10. Polio: 4 weeks–12 months. Meningococcal: 3 or 5 years by type. <a href="/validity-windows/">All windows →</a></p></div>
+    <div class="card"><h3>The yellow booklet</h3><p>Getting the ICVP — where, for how much, and why the printed certificate beats the app. <a href="/icvp-booklet/">Get the booklet →</a></p></div>
+  </div>
+  <h2>Changed recently</h2>
+  <p>Uganda removed its yellow fever requirement on <strong>2 October 2026</strong>; Pakistan made the NADRA-integrated polio certificate the enforced standard at its airports from <strong>14 September 2026</strong>. Rules like these move quietly — the <a href="/country-change-log/">change log</a> tracks them, and every page here is dated.</p>
+</section></main>
+<footer class="site-foot">
+  <p><strong>CertRoute</strong> — the right certificates for the route you are actually flying. Rules checked 5 December 2026.</p>
+  <p class="small">CertRoute gives general information from official health and border sources, checked on the date shown. It is not medical or legal advice. Vaccination decisions belong with your doctor; entry decisions belong to the border authority.</p>
+  <p class="small">Before you fly: <a href="https://arrival-atlas.pages.dev">Arrival Atlas</a> (arrival forms & filing windows) · <a href="https://eta-atlas.pages.dev">ETA Atlas</a> (travel authorisations) · <a href="https://webmintpk.pages.dev">WebMint</a> (all our tools)</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+</footer>
+</body>
+</html>
