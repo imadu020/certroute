@@ -27,6 +27,7 @@ def head(title, desc, path, ld_extra=""):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CertRoute">
 <meta property="og:title" content="{title}">
