@@ -54,6 +54,7 @@ gtag('config', 'G-D4XEZLD08K');
   <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
 </header>
 <main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
 
@@ -157,13 +158,15 @@ def directory():
             f'  <div class="fleet-grid">{groups}</div>\n'
             '</section>\n')
 def foot():
-    return f"""</main>
+    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
+</main>
 {sisters()}
 <footer class="site-foot">
   <p><strong>CertRoute</strong> — the right certificates for the route you are actually flying. Rules checked {CHECKED}.</p>
   <p class="small">{DISCLAIMER}</p>
-  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/a59e08d38a721b832cd599c4eac21231" target="_blank" rel="sponsored noopener">Sponsored</a></p>
 </footer>
+<script src="/assets/js/ads.js" defer></script>
 </body>
 </html>
 """
@@ -554,7 +557,7 @@ PAGES["privacy/index.html"] = page(
     "/privacy/", """
 <section class="hero"><h1>Privacy</h1></section>
 <section>
-<p>The route checker runs entirely in your browser: the route you pick never leaves your device. We do not ask for names, passport details or vaccination records, and there is no account to create. We do not collect, sell or share personal information. If advertising is added later, this page will be updated first with what it does and how to opt out.</p>
+<p>The route checker runs entirely in your browser: the route you pick never leaves your device. We do not ask for names, passport details or vaccination records, and there is no account to create. We do not collect, sell or share personal information. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>""")
 
 PAGES["404.html"] = head("Page not found — CertRoute", "That page is not here.", "/404.html") + """
