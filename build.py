@@ -68,13 +68,78 @@ def sisters():
 """
 
 
+
+# ------------------------------------------------------------ fleet directory
+# "All our websites" — the complete live fleet (FLEET_DIRECTORY_SPEC, 5 Dec 2026).
+# This site is not yet live, so it is not an entry in its own directory: all 35.
+DIRECTORY = [('Study & Scholarships',
+  [('ScholarPath', 'https://web.scholarpath.workers.dev', 'Scholarships for Pakistani students'),
+   ('Scholarship Deadline Wire',
+    'https://scholarship-deadline-wire.pages.dev',
+    'Verified scholarship deadlines, dated'),
+   ('Meritwala', 'https://meritwala.pages.dev', 'MDCAT merit calculator'),
+   ('GradeHisab', 'https://gradehisab.pages.dev', 'GPA & CGPA calculator'),
+   ('Typing Test Hub', 'https://typingtesthub.pages.dev', 'Typing speed test & courses')]),
+ ('Travel & Visas',
+  [('ETA Atlas', 'https://eta-atlas.pages.dev', 'ETA, ESTA & ETIAS checker'),
+   ('Arrival Atlas', 'https://arrival-atlas.pages.dev', 'Digital arrival forms guide'),
+   ('Travel Rules Wire', 'https://travel-rules-wire.pages.dev', 'Travel rules, dated changes'),
+   ('Descent Atlas', 'https://citizenship-atlas.pages.dev', 'Citizenship by descent checker'),
+   ('Work-Abroad Finder', 'https://work-abroad-finder.pages.dev', 'Work abroad by passport & age'),
+   ('UAE Fines Hub', 'https://uae-fines-hub.pages.dev', 'UAE fines & overstay costs'),
+   ('Gulf Settlement Wire', 'https://gulf-settlement-wire.pages.dev', 'Gulf gratuity & settlement rights')]),
+ ('Creator Tools',
+  [('CreatorFlow', 'https://creatorsflow-ai.pages.dev', 'Free tools for YouTubers'),
+   ('SubtitleFlow', 'https://subtitleflow-ai.pages.dev', 'Subtitle tools & converters'),
+   ('Creator Money Wire', 'https://creator-money-wire.pages.dev', 'YouTube pay & policy news'),
+   ('YT Earnings', 'https://yt-earnings.pages.dev', 'YouTube money calculator'),
+   ('PriceMyDeal', 'https://pricemydeal.pages.dev', 'Brand-deal price calculator')]),
+ ('Money & Pakistan Tools',
+  [('PakCalc', 'https://pakcalc.pages.dev', 'Pakistan income tax calculator'),
+   ('BijliHisab', 'https://bijlihisab.pages.dev', 'Electricity bill calculator'),
+   ('PhoneHisab', 'https://phonehisab.pages.dev', 'Mobile PTA tax calculator')]),
+ ('Everyday Tools',
+  [('Data File Workbench', 'https://datafileworkbench.pages.dev', 'Convert & clean data files'),
+   ('PDF Tools Hub', 'https://pdftoolshub.pages.dev', 'PDF tools in your browser'),
+   ('Image Tools Hub', 'https://imagetoolshub-38j.pages.dev', 'Image tools in your browser'),
+   ('Text Tools Hub', 'https://texttoolshub.pages.dev', 'Word counter & text tools'),
+   ('DraftMint', 'https://draftmint.pages.dev', 'Writing tools & word finder'),
+   ('Datemint', 'https://datemint.pages.dev', 'Age & date calculators'),
+   ('Qraftly', 'https://qraftly.pages.dev', 'QR code maker'),
+   ('PehchanPhoto', 'https://pehchanphoto.pages.dev', 'ID photo maker')]),
+ ('Fun & Entertainment',
+  [('Playpocket', 'https://playpocket.pages.dev', '200 free browser games'),
+   ('Dreamland', 'https://dreamlandhd.pages.dev', 'Free legal movies & anime'),
+   ('Dreamland Audio', 'https://dreamland-audio.pages.dev', 'Free audiobooks read aloud'),
+   ('AniMint', 'https://animint.pages.dev', 'Anime charts, seasons & manga'),
+   ('Anime Watch-Order Wire',
+    'https://anime-watch-order-wire.pages.dev',
+    'Anime watch orders & filler skips'),
+   ('Whirlpop', 'https://whirlpop.pages.dev', 'Spin wheel & name picker')]),
+ ('Hub', [('WebMint', 'https://webmintpk.pages.dev', 'All our sites in one hub')])]
+
+
+def directory():
+    def esc(s):
+        return s.replace("&", "&amp;")
+    groups = ""
+    for gname, entries in DIRECTORY:
+        links = "".join(
+            f'<li><a href="{u}"><strong>{esc(n)}</strong> — {esc(l)}</a></li>'
+            for n, u, l in entries)
+        groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{links}</ul></div>'
+    return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <h2>All our websites</h2>\n'
+            '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
+            f'  <div class="fleet-grid">{groups}</div>\n'
+            '</section>\n')
 def foot():
     return f"""</main>
 {sisters()}
 <footer class="site-foot">
   <p><strong>CertRoute</strong> — the right certificates for the route you are actually flying. Rules checked {CHECKED}.</p>
   <p class="small">{DISCLAIMER}</p>
-  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a></p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
 </footer>
 </body>
 </html>
@@ -82,7 +147,7 @@ def foot():
 
 
 def page(title, desc, path, body, ld_extra=""):
-    return head(title, desc, path, ld_extra) + body + foot()
+    return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot()
 
 
 TOOL_LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication",'
