@@ -2,7 +2,7 @@
    Pure logic exported for headless tests; DOM wiring in the browser only.
    Rules from WHO/IHR sources, Saudi MoH pilgrim health requirements,
    Pakistan NIMS/NADRA notices and destination health ministries,
-   checked 5 Dec 2026. */
+   checked 5 December 2026; Saudi polio/meningococcal detail from the Saudi MoH Umrah 1447H (2026) document and the WHO 46th Polio IHR statement of 13 November 2026. */
 (function () {
   "use strict";
 
@@ -11,6 +11,11 @@
     ["afghanistan", "Afghanistan"],
     ["nigeria", "Nigeria"],
     ["kenya", "Kenya"],
+    ["ethiopia", "Ethiopia"],
+    ["ghana", "Ghana"],
+    ["mozambique", "Mozambique"],
+    ["dr-congo", "DR Congo"],
+    ["guinea", "Guinea"],
     ["india", "India"],
     ["bangladesh", "Bangladesh"],
     ["uae", "United Arab Emirates"],
@@ -36,6 +41,8 @@
     ["india", "India"],
     ["pakistan", "Pakistan"],
     ["uae", "United Arab Emirates"],
+    ["ghana", "Ghana"],
+    ["ethiopia", "Ethiopia"],
     ["united-kingdom", "United Kingdom"],
     ["united-states", "United States"]
   ];
@@ -44,18 +51,26 @@
     ["tourism", "Tourism / visit"],
     ["umrah-hajj", "Umrah or Hajj (Saudi Arabia)"],
     ["work", "Work / residence"],
+    ["work-long-stay", "Work — long stay (over 4 weeks)"],
+    ["student-long-stay", "Study — long stay (over 4 weeks)"],
     ["transit-short", "Transit — under 12 hours"],
     ["transit-long", "Transit — over 12 hours"]
   ];
 
   /* Yellow-fever-risk origins in this list (WHO risk classification). */
-  var YF_RISK = { nigeria: 1, kenya: 1 };
+  var YF_RISK = { nigeria: 1, kenya: 1, ethiopia: 1, ghana: 1 };
   /* Polio-affected origins: endemic (PK, AF) + circulating vaccine-derived (NG). */
-  var POLIO_AFFECTED = { pakistan: 1, afghanistan: 1, nigeria: 1 };
+  var POLIO_AFFECTED = { pakistan: 1, afghanistan: 1, nigeria: 1, ethiopia: 1, mozambique: 1, "dr-congo": 1, guinea: 1 };
   var POLIO_ENDEMIC = { pakistan: 1, afghanistan: 1 };
   /* Destinations requiring a YF certificate from risk-country arrivals. */
   var YF_FROM_RISK = { kenya: 1, tanzania: 1, rwanda: 1, zambia: 1, zimbabwe: 1, botswana: 1,
-                       namibia: 1, "south-africa": 1, "saudi-arabia": 1, india: 1, pakistan: 1 };
+                       namibia: 1, "south-africa": 1, "saudi-arabia": 1, india: 1, pakistan: 1, ethiopia: 1 };
+  /* Destinations requiring a YF certificate from ALL arrivals (WHO country list). */
+  var YF_ALL = { nigeria: 1, ghana: 1 };
+  /* Saudi Umrah 1447H (2026) polio tables: Table 2 = at least one bOPV or IPV dose;
+     Table 3 = at least one IPV dose (type-2 OPV certificate accepted if IPV unavailable). */
+  var SAUDI_POLIO_BOPV = { pakistan: 1, afghanistan: 1, mozambique: 1, "dr-congo": 1, guinea: 1 };
+  var SAUDI_POLIO_IPV = { nigeria: 1, kenya: 1, ethiopia: 1 };
   /* Uganda removed from YF_FROM_RISK: requirement dropped 2 Oct 2026. */
 
   function check(origin, dest, trip) {
@@ -64,9 +79,9 @@
     var polioAff = !!POLIO_AFFECTED[origin];
 
     /* --- Yellow fever --- */
-    if (dest === "nigeria") {
+    if (YF_ALL[dest]) {
       out.push({ cert: "Yellow fever (ICVP)", status: "required",
-        detail: "Nigeria requires a yellow fever certificate from all arriving travellers (age 9 months and over). Valid for life, starting 10 days after vaccination." });
+        detail: "This destination requires a yellow fever certificate from all arriving travellers (age 9 months and over), whatever the origin. Valid for life, starting 10 days after vaccination." });
     } else if (YF_FROM_RISK[dest] && yfRisk) {
       out.push({ cert: "Yellow fever (ICVP)", status: "required",
         detail: "Your origin is a yellow-fever-risk country, so this destination requires your certificate. Valid for life, starting 10 days after vaccination — vaccinate at least 10 days before departure." });
@@ -84,7 +99,9 @@
     /* --- Saudi pilgrimage requirements --- */
     if (dest === "saudi-arabia" && trip === "umrah-hajj") {
       out.push({ cert: "Meningococcal ACYW", status: "required",
-        detail: "Required for Umrah and Hajj pilgrims aged 1 year and over, at least 10 days before arrival. A conjugate vaccine certificate is valid 5 years; polysaccharide 3 years; if the certificate does not state the type, it is treated as 3 years." });
+        detail: "Required for every Umrah pilgrim, from every country, at least 10 days before arrival (Saudi MoH Umrah 1447H, 2026). A quadrivalent ACYW conjugate certificate — or the pentavalent ACYWX conjugate — is valid 5 years; polysaccharide 3 years; if the certificate does not state the type, it is treated as 3 years." });
+      out.push({ cert: "COVID-19 proof (Umrah — listed groups only)", status: "recommended",
+        detail: "Under the Saudi MoH Umrah 1447H (2026) requirements, proof of COVID-19 vaccination or immunity is REQUIRED only if you are in a listed group: over 65, pregnant, or living with a listed chronic condition (including chronic heart, respiratory or kidney disease, hereditary blood disorders, immunodeficiency, cancer or chronic neurological disease). Accepted proof: one dose of an updated 2025-2026 vaccine, a completed primary series from 2021-2024, or laboratory-confirmed recovery during 2025. Pilgrims outside those groups are not asked for it." });
       out.push({ cert: "Seasonal influenza", status: "recommended",
         detail: "Saudi health authorities recommend influenza vaccination for pilgrims, especially the elderly and chronically ill. It is a recommendation, not an entry condition." });
     }
@@ -97,16 +114,20 @@
       out.push({ cert: "Polio (Afghanistan exit rule)", status: "required",
         detail: "Afghanistan is polio-endemic: travellers are required to show a polio dose given 4 weeks to 12 months before departure under the WHO temporary recommendations, and vaccination is offered at border points." });
     }
-    if (dest === "saudi-arabia" && polioAff) {
+    if (dest === "saudi-arabia" && SAUDI_POLIO_BOPV[origin]) {
       out.push({ cert: "Polio (Saudi arrival rule)", status: "required",
-        detail: "Saudi Arabia requires proof of polio vaccination from travellers from polio-affected states: at least one dose — IPV within the last 12 months or OPV within the last 6 months — given at least 4 weeks before arrival." });
+        detail: "Saudi Arabia's Umrah 1447H (2026) requirements list your origin in its polio Table 2: at least one dose of bOPV or IPV before travel, whatever your age or previous vaccination status. The document recommends the IPV dose be within the previous 12 months (OPV within the previous 6 months) and at least 4 weeks before arrival." });
+    } else if (dest === "saudi-arabia" && SAUDI_POLIO_IPV[origin]) {
+      out.push({ cert: "Polio (Saudi arrival rule — IPV)", status: "required",
+        detail: "Saudi Arabia's Umrah 1447H (2026) requirements list your origin in its polio Table 3: at least one dose of IPV before travel, whatever your age or previous vaccination status. If IPV is not available, a certificate for at least one dose of a type-2-containing OPV (including novel OPV2) is accepted." });
     } else if (polioAff && dest !== "saudi-arabia") {
       out.push({ cert: "Polio (destination check)", status: "recommended",
         detail: "Under WHO temporary recommendations, destination states are advised to require proof of polio vaccination from travellers from polio-affected countries, and some check at arrival. Carry your certificate even where this checker does not mark it required." });
     }
-    if (dest === "pakistan" && !POLIO_ENDEMIC[origin]) {
-      out.push({ cert: "Polio (long-stay exit)", status: "recommended",
-        detail: "Visitors who stay in Pakistan more than 4 weeks need a polio dose 4 weeks to 12 months before they LEAVE Pakistan. Note it on arrival, not at the departure gate." });
+    if ((dest === "pakistan" || dest === "afghanistan") && !POLIO_ENDEMIC[origin]) {
+      var longStay = (trip === "work-long-stay" || trip === "student-long-stay" || trip === "work");
+      out.push({ cert: "Polio (long-stay exit)", status: longStay ? "required" : "recommended",
+        detail: "Under the WHO temporary recommendations (extended again on 13 November 2026 after the 46th Polio IHR Emergency Committee), residents and long-term visitors — anyone staying more than 4 weeks in Pakistan or Afghanistan — should receive a polio dose 4 weeks to 12 months before they LEAVE, recorded on an ICVP. Note it on arrival, not at the departure gate." });
     }
     if (dest === "afghanistan") {
       out.push({ cert: "Polio (Afghanistan entry)", status: "recommended",

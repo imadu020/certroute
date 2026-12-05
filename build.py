@@ -87,6 +87,15 @@ TOOL_HTML = """<section class="tool" id="checker">
 </section>
 <script src="/assets/js/tool.js"></script>"""
 
+FAQ_LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":['
+ '{"@type":"Question","name":"How long is a yellow fever certificate valid?","acceptedAnswer":{"@type":"Answer","text":"For life. Since the IHR amendment in force from 11 July 2016, the ICVP is valid for the life of the person vaccinated, starting 10 days after vaccination. Old certificates printed with a 10-year expiry are valid for life too."}},'
+ '{"@type":"Question","name":"What polio certificate do I need to leave Pakistan?","acceptedAnswer":{"@type":"Answer","text":"A polio dose given 4 weeks to 12 months before departure, recorded on the NADRA-integrated certificate issued through NIMS for Rs 100. Pakistani airports have enforced the integrated certificate since 14 September 2026."}},'
+ '{"@type":"Question","name":"Which vaccines does Saudi Arabia require for Umrah?","acceptedAnswer":{"@type":"Answer","text":"Meningococcal ACYW for every pilgrim, at least 10 days before arrival: conjugate (ACYW or pentavalent ACYWX) valid 5 years, polysaccharide valid 3 years. Pilgrims from listed polio countries also need a polio dose, and COVID-19 proof is required only for listed groups such as travellers over 65, pregnant women and people with specified chronic conditions (Saudi MoH Umrah 1447H, 2026)."}},'
+ '{"@type":"Question","name":"Does Uganda still require a yellow fever certificate?","acceptedAnswer":{"@type":"Answer","text":"No. Uganda dropped its yellow fever certificate requirement on 2 October 2026."}},'
+ '{"@type":"Question","name":"Can a layover create a yellow fever certificate requirement?","acceptedAnswer":{"@type":"Answer","text":"Yes. Many destinations count a transit of more than 12 hours in a yellow-fever-risk country as arriving from that country, so their certificate rule applies even if your origin is safe."}},'
+ '{"@type":"Question","name":"Who must show COVID-19 proof for Umrah?","acceptedAnswer":{"@type":"Answer","text":"Only listed groups under the Saudi MoH Umrah 1447H (2026) requirements: pilgrims over 65, pregnant women, and people with specified chronic conditions. Accepted proof is one dose of an updated 2025-2026 vaccine, a completed primary series from 2021-2024, or laboratory-confirmed recovery during 2025."}}'
+ ']}</script>')
+
 PAGES = {}
 
 PAGES["index.html"] = page(
@@ -106,11 +115,29 @@ PAGES["index.html"] = page(
     <div class="card"><h3>Umrah & Hajj</h3><p>Meningococcal ACYW for every pilgrim, polio for affected-country travellers, both with strict windows. <a href="/umrah-hajj-certificates/">Pilgrim certificates →</a></p></div>
     <div class="card"><h3>The transit trap</h3><p>A 13-hour transit in the wrong airport can make you an “arrival from a risk country”. <a href="/transit-trap/">How it works →</a></p></div>
     <div class="card"><h3>Validity windows</h3><p>Yellow fever: life, from day 10. Polio: 4 weeks–12 months. Meningococcal: 3 or 5 years by type. <a href="/validity-windows/">All windows →</a></p></div>
+    <div class="card"><h3>Airlines check first</h3><p>Your first certificate check is not the border — it is the check-in desk, and a refusal there ends the trip. <a href="/airlines-check-first/">How airline checks work →</a></p></div>
+    <div class="card"><h3>Pakistan → UAE for work</h3><p>One certificate decides this route: Pakistan’s polio exit rule. <a href="/pakistan-to-uae-work/">The route →</a></p></div>
+    <div class="card"><h3>Afghanistan → Pakistan</h3><p>Polio at both ends of the world’s last endemic corridor. <a href="/afghanistan-to-pakistan/">The route →</a></p></div>
     <div class="card"><h3>The yellow booklet</h3><p>Getting the ICVP — where, for how much, and why the printed certificate beats the app. <a href="/icvp-booklet/">Get the booklet →</a></p></div>
   </div>
   <h2>Changed recently</h2>
   <p>Uganda removed its yellow fever requirement on <strong>2 October 2026</strong>; Pakistan made the NADRA-integrated polio certificate the enforced standard at its airports from <strong>14 September 2026</strong>. Rules like these move quietly — the <a href="/country-change-log/">change log</a> tracks them, and every page here is dated.</p>
-</section>""", TOOL_LD)
+</section>
+<section>
+  <h2>Certificate questions, answered from the official rules</h2>
+  <h3>How long is a yellow fever certificate valid?</h3>
+  <p>For life — starting 10 days after vaccination. The IHR amendment in force from 11 July 2016 made every ICVP valid for the life of the person vaccinated, including old certificates printed with a 10-year expiry.</p>
+  <h3>What polio certificate do I need to leave Pakistan?</h3>
+  <p>A dose given 4 weeks to 12 months before departure, on the NADRA-integrated certificate from NIMS (Rs 100), enforced at Pakistani airports since 14 September 2026. Print it — see <a href="/polio-leaving-pakistan/">the Pakistan page</a>.</p>
+  <h3>Which certificates does Saudi Arabia require for Umrah?</h3>
+  <p>Meningococcal ACYW for every pilgrim (conjugate or pentavalent ACYWX: 5 years; polysaccharide: 3 years; at least 10 days before arrival), a polio dose for pilgrims from listed countries, and COVID-19 proof only for listed groups. Full tables on the <a href="/umrah-hajj-certificates/">Umrah &amp; Hajj page</a>.</p>
+  <h3>Does Uganda still require a yellow fever certificate?</h3>
+  <p>No — Uganda dropped the requirement on 2 October 2026. Ghana and Nigeria still require one from <em>all</em> arrivals.</p>
+  <h3>Can a layover create a requirement?</h3>
+  <p>Yes — a transit over 12 hours in a risk country can make you an “arrival from a risk country”. See <a href="/transit-trap/">the transit trap</a>.</p>
+  <h3>For health advice, see a clinic</h3>
+  <p>CertRoute covers certificates checked at borders — border law, not medicine. Whether a vaccine is right for you is a question for a doctor or travel clinic.</p>
+</section>""", TOOL_LD + FAQ_LD)
 
 PAGES["yellow-fever-matrix/index.html"] = page(
     "Yellow Fever Certificate Matrix — Who Requires It, From Whom",
@@ -121,7 +148,8 @@ PAGES["yellow-fever-matrix/index.html"] = page(
 <section>
 <table>
 <tr><th>Destination</th><th>Certificate required from</th></tr>
-<tr><td>Nigeria</td><td><strong>All arrivals</strong> (age 9 months+)</td></tr>
+<tr><td>Nigeria · Ghana</td><td><strong>All arrivals</strong> (age 9 months+)</td></tr>
+<tr><td>Ethiopia</td><td>Arrivals from risk countries</td></tr>
 <tr><td>Kenya · Tanzania · Rwanda</td><td>Arrivals from risk countries</td></tr>
 <tr><td>Zambia · Zimbabwe · Botswana · Namibia · South Africa</td><td>Arrivals from risk countries (incl. long transits)</td></tr>
 <tr><td>Saudi Arabia · India · Pakistan</td><td>Arrivals from risk countries</td></tr>
@@ -170,6 +198,8 @@ PAGES["polio-afghanistan-long-stay/index.html"] = page(
 <p>Travellers departing Afghanistan are required to show a polio dose given <strong>4 weeks to 12 months</strong> before departure; vaccination is also offered at border crossing points. Arrive at the border vaccinated, with a certificate — relying on the border post is a gamble on its stock and its queue.</p>
 <h2>The mirror rule: long stays</h2>
 <p>Anyone who stays in Pakistan or Afghanistan for <strong>more than 4 weeks</strong> needs a polio dose in the same 4-week-to-12-month window before they LEAVE — even if their home country is polio-free and they needed nothing to enter. The classic victim: the consultant, aid worker or visiting relative who discovers the rule at the departure gate in month three.</p>
+<h2>Still in force — November 2026</h2>
+<p>The WHO Polio IHR Emergency Committee’s 46th meeting (30 September 2026; statement published 13 November 2026) again concluded that international poliovirus spread remains a Public Health Emergency of International Concern and extended the temporary recommendations for a further three months — the exit-dose and long-stay rules on this page remain in force. The Committee records Afghanistan and Pakistan as a single epidemiological bloc, with all-age vaccination continuing at border crossing points between the two countries.</p>
 <h2>Why the rule exists</h2>
 <p>Exported poliovirus from the endemic reservoir has seeded outbreaks on three continents. The exit-dose system is the firewall: it makes every departing traveller a dead end for the virus. It will end when endemic transmission does — until then, it is a permanent feature of travel to and from both countries.</p>
 <p><a href="/">Check your route →</a></p>
@@ -184,15 +214,21 @@ PAGES["umrah-hajj-certificates/index.html"] = page(
 <section>
 <h2>Meningococcal ACYW — every pilgrim</h2>
 <ul>
-<li>Required for Umrah and Hajj pilgrims aged <strong>1 year and over</strong>.</li>
+<li>Required for every Umrah pilgrim, from every country (Saudi MoH, <em>Health Requirements for Umrah 1447H (2026)</em>).</li>
 <li>Given <strong>at least 10 days before arrival</strong>.</li>
-<li><strong>Conjugate vaccine:</strong> certificate valid <strong>5 years</strong>. <strong>Polysaccharide:</strong> valid <strong>3 years</strong>. Certificate silent on the type? It is read as <strong>3 years</strong>.</li>
+<li><strong>Conjugate vaccine</strong> — quadrivalent ACYW <em>or the pentavalent ACYWX conjugate</em>: certificate valid <strong>5 years</strong>. <strong>Polysaccharide:</strong> valid <strong>3 years</strong>. Certificate silent on the type? It is read as <strong>3 years</strong>.</li>
+<li>The certificate must clearly show the vaccine name and the date given — the origin country’s health authority is instructed to make sure of it.</li>
 </ul>
-<h2>Polio — pilgrims from affected states</h2>
+<h2>Polio — pilgrims from listed states (Saudi MoH 1447H tables)</h2>
 <ul>
-<li>At least one dose, <strong>at least 4 weeks before arrival</strong>: <strong>IPV within the last 12 months</strong> or <strong>OPV within the last 6 months</strong>.</li>
-<li>Pakistani pilgrims: this sits ON TOP of Pakistan’s own exit rule — one dose can satisfy both if its date falls inside both windows.</li>
+<li><strong>Table 2 — at least one dose of bOPV or IPV</strong>, whatever your age or previous vaccination status: Afghanistan, Pakistan, Mozambique, DR Congo and Guinea. The document recommends IPV within the previous 12 months (OPV within the previous 6 months), at least 4 weeks before arrival.</li>
+<li><strong>Table 3 — at least one dose of IPV</strong> (a type-2-containing OPV certificate is accepted if IPV is unavailable): Angola, Benin, Burkina Faso, Cameroon, Central African Republic, Chad, Congo, DR Congo, Ethiopia, Guinea, Kenya, Liberia, Mali, Mauritania, Niger, Nigeria, Sierra Leone, Somalia, South Sudan, Tanzania, Indonesia, Palestine and Yemen.</li>
+<li>Pakistani pilgrims: the Saudi rule sits ON TOP of Pakistan’s own exit rule — one dose can satisfy both if its date falls inside both windows.</li>
 </ul>
+<h2>COVID-19 — required only for listed groups</h2>
+<p>The 1447H requirements ask for proof of COVID-19 vaccination or immunity <strong>only</strong> from pilgrims who are over 65, pregnant, or living with a listed chronic condition (chronic heart, respiratory or kidney disease, hereditary blood disorders, immunodeficiency, cancer, chronic neurological disease). Accepted proof: one dose of an updated 2025–2026 vaccine, a completed primary series from 2021–2024, or laboratory-confirmed recovery during 2025. Pilgrims outside those groups are not asked for COVID-19 proof.</p>
+<h2>Hajj 2027 season — what is published so far</h2>
+<p>The Saudi MoH pilgrim document is re-issued by Hijri year. The current published edition is the Umrah 1447H (2026) document used throughout this page; no separate 1448H edition had been published on the Ministry’s site when this page was checked on 5 December 2026. Treat the 1447H windows as the working rule and re-check before a Hajj-season trip — when a new edition appears, this page and the <a href="/country-change-log/">change log</a> will record it.</p>
 <h2>Yellow fever — pilgrims from risk countries</h2>
 <p>Arrivals from yellow-fever-risk countries need the ICVP, valid from 10 days after vaccination, for life.</p>
 <h2>Recommended, not required</h2>
@@ -234,6 +270,8 @@ PAGES["validity-windows/index.html"] = page(
 <tr><td>Polio — Pakistan/Afghanistan exit</td><td>4 weeks after the dose</td><td>12 months after the dose</td></tr>
 <tr><td>Polio — Saudi arrival</td><td>4 weeks after the dose</td><td>IPV: 12 months · OPV: 6 months</td></tr>
 <tr><td>Meningococcal ACYW — conjugate</td><td>10 days before arrival (must precede travel)</td><td>5 years</td></tr>
+<tr><td>Meningococcal ACYWX — pentavalent conjugate</td><td>10 days before arrival</td><td>5 years (Saudi MoH Umrah 1447H, 2026)</td></tr>
+<tr><td>COVID-19 proof — Umrah, listed groups only</td><td>Before arrival</td><td>Updated 2025–2026 dose · primary series 2021–2024 · or lab-confirmed recovery in 2025</td></tr>
 <tr><td>Meningococcal ACYW — polysaccharide</td><td>10 days before arrival</td><td>3 years (also the default if the type is unstated)</td></tr>
 </table>
 <h2>Reading your own booklet</h2>
@@ -272,14 +310,16 @@ PAGES["transit-trap/index.html"] = page(
 </section>""")
 
 PAGES["country-change-log/index.html"] = page(
-    "Certificate Rules Change Log — Uganda 2026, Pakistan 2026, YF-for-Life 2016",
-    "The dated log of certificate-rule changes: Uganda drops yellow fever (Oct 2026), Pakistan enforces the NADRA polio certificate (Sep 2026), yellow fever becomes valid for life (2016).",
+    "Certificate Rules Change Log — WHO Polio Extension Nov 2026, Saudi 1447H, Uganda 2026",
+    "The dated log of certificate-rule changes: WHO extends the polio emergency (Nov 2026), Saudi 1447H Umrah rules add ACYWX, Uganda drops yellow fever (Oct 2026), Pakistan enforces the NADRA polio certificate (Sep 2026).",
     "/country-change-log/", """
 <section class="hero"><h1>The change log: <span>certificate rules move quietly</span></h1>
 <p class="lede">Nobody announces these changes to travellers. They surface as a refused boarding pass. This log records every change we verify, with its date.</p></section>
 <section>
 <table>
 <tr><th>Date</th><th>Change</th></tr>
+<tr><td>13 Nov 2026</td><td><strong>WHO</strong> publishes the statement of the 46th Polio IHR Emergency Committee (meeting 30 Sep 2026): polio remains a Public Health Emergency of International Concern and the temporary recommendations — including the 4-week-to-12-month exit dose for Pakistan and Afghanistan — are extended for a further three months.</td></tr>
+<tr><td>2026 (1447H edition)</td><td><strong>Saudi Arabia (MoH)</strong> Umrah health requirements for 1447H: the pentavalent meningococcal ACYWX conjugate is accepted alongside ACYW (5-year validity); polio is set out in two tables — bOPV/IPV for Afghanistan, Pakistan, Mozambique, DR Congo and Guinea, IPV for a 22-country Table 3 list; COVID-19 proof is required only for listed groups (over 65, pregnant, specified chronic conditions).</td></tr>
 <tr><td>2 Oct 2026</td><td><strong>Uganda</strong> drops its yellow fever certificate requirement for arriving travellers (NCIC notice).</td></tr>
 <tr><td>14 Sep 2026</td><td><strong>Pakistan</strong> begins enforcing the NADRA-integrated polio certificate at airports, starting with Karachi and Umrah traffic.</td></tr>
 <tr><td>11 Jul 2016</td><td><strong>Worldwide (IHR amendment):</strong> yellow fever certificates become valid for the life of the traveller; all existing certificates are extended automatically.</td></tr>
@@ -310,6 +350,80 @@ PAGES["icvp-booklet/index.html"] = page(
 <h2>Lost booklet</h2>
 <p>The issuing centre keeps records and can re-issue. Without records, the honest route is re-vaccination: yellow fever and meningococcal can be re-given safely in the usual case — your doctor decides. Photograph every page of the new booklet the day you get it; a photo does not replace the original at the desk, but it makes replacement a paperwork exercise instead of a medical one.</p>
 <p><a href="/">Check your route →</a></p>
+</section>""")
+
+
+PAGES["airlines-check-first/index.html"] = page(
+    "Airlines Check Before the Border Does — Certificate Checks at Check-In",
+    "Your first certificate check is the airline desk, not the border: Pakistan's NADRA enforcement since September 2026, the October 2026 Umrah meningitis check, and a printable pre-flight checklist.",
+    "/airlines-check-first/", """
+<section class="hero"><h1>Airlines check <span>before the border does</span></h1>
+<p class="lede">Travellers picture a border officer asking for their certificates. In practice the first — and usually decisive — check happens at the airline check-in desk, before boarding. A refusal there ends the trip, whatever the destination would have decided.</p></section>
+<section>
+<h2>Why airlines check</h2>
+<p>Carriers are fined and made to fly refused passengers back, so they verify travel documents — including the certificates a destination legally requires — before issuing a boarding pass. The WHO temporary recommendations make the same point from the other end: states infected with poliovirus should restrict, at the point of departure, the travel of any resident lacking documentation of appropriate polio vaccination, at every point of departure and by every means of transport.</p>
+<h2>What has actually happened in 2026</h2>
+<ul>
+<li><strong>Pakistan, from 14 September 2026:</strong> a Federal Airport Health Department directive, announced to passengers through PIA, made the NADRA-integrated vaccination certificate mandatory for international departures; passengers without NADRA vaccination proof are not permitted to board. Enforcement began with Umrah passengers at Karachi and has been expanding to other airports.</li>
+<li><strong>Umrah meningitis, from October 2026:</strong> airlines check the NADRA meningitis entry before boarding for Umrah pilgrims — the Saudi meningococcal rule is therefore enforced in Pakistan, before departure, not only on arrival in the Kingdom.</li>
+<li><strong>Saudi Arabia’s instruction to origin countries:</strong> the MoH Umrah 1447H document directs health authorities in the pilgrim’s country of origin to ensure vaccination is inside its validity period and that the vaccine name and date are clearly written on the certificate — a paperwork standard set for the desk that checks it first.</li>
+</ul>
+<h2>The printable pre-flight checklist</h2>
+<ol>
+<li>Run your exact route through the <a href="/">checker</a> — origin, destination, trip type, and any transit over 12 hours.</li>
+<li>Count every window from your <strong>arrival date</strong>: yellow fever live from day 10; polio dose 4 weeks–12 months old; meningococcal at least 10 days old and inside its 3- or 5-year validity.</li>
+<li>Check the certificate itself: name exactly as in the passport, vaccine name and type written (meningococcal type decides 3 vs 5 years), date, stamp and signature.</li>
+<li>Leaving Pakistan: download the NADRA-integrated certificate from NIMS and <strong>print two copies</strong> — one with your passport, one in a second bag.</li>
+<li>Photograph every page. A photo will not board you, but it turns a lost booklet into a paperwork problem instead of a medical one.</li>
+<li>Arrive early enough to use the airport health counter if a record is missing — arguing at the gate has never issued a certificate.</li>
+</ol>
+<p>For health advice — whether a vaccine is right for you — see a clinic. This page is about the paperwork the desk will ask for.</p>
+<p><a href="/">Check your route →</a></p>
+</section>""")
+
+PAGES["pakistan-to-uae-work/index.html"] = page(
+    "Pakistan to UAE for Work — The Certificates on This Route",
+    "The Pakistan → UAE work route, certificate by certificate: Pakistan's polio exit rule and NADRA certificate decide boarding; no yellow fever certificate is required from a Pakistan origin.",
+    "/pakistan-to-uae-work/", """
+<section class="hero"><h1>Pakistan → UAE for work: <span>one certificate decides it</span></h1>
+<p class="lede">Workers on this route ask about a shelf of vaccines. The certificate that is actually checked is one: the polio dose Pakistan requires on the way out.</p></section>
+<section>
+<h2>Required: the Pakistan polio exit rule</h2>
+<ul>
+<li>One polio dose (OPV or IPV) given <strong>4 weeks to 12 months before departure</strong> — it applies to every international departure from Pakistan, workers included, whatever the destination.</li>
+<li>Proof is the <strong>NADRA-integrated certificate</strong> from NIMS (fee Rs 100), enforced at Pakistani airports since 14 September 2026 and checked by the airline before boarding — see <a href="/airlines-check-first/">how airline checks work</a>.</li>
+<li>Full steps: <a href="/polio-leaving-pakistan/">Polio certificate for leaving Pakistan</a>.</li>
+</ul>
+<h2>Not required on this route</h2>
+<ul>
+<li><strong>Yellow fever:</strong> the UAE requires a certificate only from arrivals from yellow-fever-risk countries. Pakistan is not a risk country, so a direct Pakistan → UAE routing needs none. A routing with a transit over 12 hours in a risk country can change that — read <a href="/transit-trap/">the transit trap</a>.</li>
+<li><strong>Meningococcal ACYW:</strong> a pilgrim requirement. It applies to Umrah and Hajj travel to Saudi Arabia, not to UAE work travel.</li>
+</ul>
+<h2>Staying, then flying home — and back</h2>
+<p>The polio window is 12 months. A worker who took the dose just before leaving Pakistan and returns a year later for the next contract will usually need a fresh dose inside the window before that next departure. Keep the NIMS record current rather than re-starting at the airport.</p>
+<p><a href="/">Check another route →</a></p>
+</section>""")
+
+PAGES["afghanistan-to-pakistan/index.html"] = page(
+    "Afghanistan to Pakistan — Polio Rules at Both Ends of the Corridor",
+    "The Afghanistan → Pakistan route: Afghanistan's polio exit dose, vaccination at border crossing points, and the long-stay rule that applies before leaving Pakistan again.",
+    "/afghanistan-to-pakistan/", """
+<section class="hero"><h1>Afghanistan → Pakistan: <span>the last endemic corridor</span></h1>
+<p class="lede">Afghanistan and Pakistan are the world’s last two polio-endemic countries, and the WHO treats them as a single epidemiological bloc. Travel between them is vaccinated travel.</p></section>
+<section>
+<h2>Leaving Afghanistan</h2>
+<ul>
+<li>Travellers departing Afghanistan should show a polio dose given <strong>4 weeks to 12 months before departure</strong> under the WHO temporary recommendations — extended again on 13 November 2026 after the 46th Polio IHR Emergency Committee.</li>
+<li>All-age vaccination continues at <strong>border crossing points</strong> between Afghanistan and Pakistan — but arrive vaccinated, with a certificate; the border post is a backstop, not a plan.</li>
+</ul>
+<h2>Entering Pakistan</h2>
+<ul>
+<li><strong>Yellow fever:</strong> Pakistan requires a certificate only from arrivals from yellow-fever-risk countries. Afghanistan is not a risk country, so this route needs none.</li>
+<li><strong>Polio on entry:</strong> vaccination is checked and offered at border points; carry your ICVP if you have one.</li>
+</ul>
+<h2>The rule that catches people later</h2>
+<p>Anyone who stays in Pakistan for <strong>more than 4 weeks</strong> needs a polio dose in the same 4-week-to-12-month window before they LEAVE Pakistan — including travellers who entered from Afghanistan and visitors from polio-free countries alike. If your stay will pass four weeks, note the dose date the week you arrive. Detail: <a href="/polio-afghanistan-long-stay/">Polio, Afghanistan &amp; long stays</a>.</p>
+<p><a href="/">Check another route →</a></p>
 </section>""")
 
 PAGES["about/index.html"] = page(
