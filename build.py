@@ -16,9 +16,11 @@ NAV = [("Route checker", "/"), ("Yellow fever", "/yellow-fever-matrix/"), ("Poli
        ("Umrah & Hajj", "/umrah-hajj-certificates/"), ("Validity", "/validity-windows/"), ("About", "/about/")]
 
 
-def head(title, desc, path, ld_extra=""):
+def head(title, desc, path, ld_extra="", noindex=False):
     url = BASE + path
     ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"CertRoute","url":"' + BASE + '/"}')
+    robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
+    canon = '' if noindex else f'<link rel="canonical" href="{url}">'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,7 +28,7 @@ def head(title, desc, path, ld_extra=""):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
+{robots}{canon}
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D4XEZLD08K"></script>
@@ -41,7 +43,8 @@ gtag('config', 'G-D4XEZLD08K');
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{BASE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <link rel="stylesheet" href="/assets/css/style.css">
@@ -561,7 +564,7 @@ PAGES["privacy/index.html"] = page(
 <p>The route checker runs entirely in your browser: the route you pick never leaves your device. We do not ask for names, passport details or vaccination records, and there is no account to create. We do not collect, sell or share personal information. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>""")
 
-PAGES["404.html"] = head("Page not found — CertRoute", "That page is not here.", "/404.html") + """
+PAGES["404.html"] = head("Page not found — CertRoute", "That page is not here.", "/404.html", noindex=True) + """
 <section class="hero"><h1>404 — <span>wrong route</span></h1>
 <p class="lede">That page does not exist. The checker does:</p>
 <p><a class="btn" href="/">Open the route checker</a></p></section>""" + foot()
