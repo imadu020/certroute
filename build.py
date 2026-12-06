@@ -3,7 +3,7 @@
 Static build, fleet pattern. Colour #C62828. Checked 5 December 2026.
 Facts from WHO/IHR, Saudi MoH pilgrim requirements, Pakistan NIMS/NADRA
 notices and destination health ministries."""
-import os
+import json, os, re
 
 BASE = "https://certroute.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -176,7 +176,18 @@ def foot():
 """
 
 
+
+def breadcrumb_ld(title, path):
+    label = title.split(" \u2014 ")[0].split(" | ")[0]
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "CertRoute", "item": BASE + "/"},
+                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
 def page(title, desc, path, body, ld_extra=""):
+    if path != "/":
+        ld_extra = ld_extra + breadcrumb_ld(title, path)
     return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot()
 
 
@@ -571,7 +582,21 @@ PAGES["404.html"] = head("Page not found — CertRoute", "That page is not here.
 
 
 def build():
+    _titles = {}
+    for _rel, _h in PAGES.items():
+        _m = re.search(r"<title>(.*?)</title>", _h)
+        _titles[_rel] = _m.group(1) if _m else _rel
+    _order = [_r for _r in PAGES if _r not in ("index.html", "404.html")]
     for rel, html in PAGES.items():
+        if rel not in ("index.html", "404.html"):
+            _idx = _order.index(rel)
+            _picks = [_order[(_idx + _k) % len(_order)] for _k in range(1, len(_order))][:5]
+            _links = "".join(
+                f'<li><a href="/{_pp.replace("index.html", "")}">{_titles[_pp].split(" \u2014 ")[0].split(" | ")[0]}</a></li>'
+                for _pp in _picks)
+            _block = f'<section><h2>Related pages</h2><ul class="notes">{_links}</ul></section>\n'
+            html = html.replace('<div class="ad-slot" data-slot="page-bottom"></div>',
+                                _block + '<div class="ad-slot" data-slot="page-bottom"></div>', 1)
         path = os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
