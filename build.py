@@ -210,6 +210,8 @@ TOOL_HTML = """<section class="tool" id="checker">
     </label>
   </div>
   <div id="cr-result" aria-live="polite"></div>
+  <p class="myroute-bar"><button type="button" class="btn" id="cr-save">Save this route to My route</button> <span id="cr-save-note" class="small" aria-live="polite"></span></p>
+  <div id="cr-myroute"></div>
 </section>
 <script src="/assets/js/tool.js"></script>"""
 
@@ -231,8 +233,10 @@ PAGES["index.html"] = page(
 <section class="hero">
   <h1>The right certificates <span>for your route</span></h1>
   <p class="lede">A yellow fever certificate is not “for Africa” and a polio certificate is not “for Pakistanis” — each belongs to a specific route, with a specific validity window. One wrong date and the paper is worthless at the desk. Check your exact route.</p>
+  <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 12 route guides below, against rules checked 5 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device.</p>
 </section>
 {TOOL_HTML}
+<div class="ad-slot" data-slot="in-content"></div>
 <section>
   <h2>The three certificates that decide boarding</h2>
   <div class="cards">

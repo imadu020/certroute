@@ -1,9 +1,16 @@
 /* CertRoute — ad loader. Adsterra wired 5 Dec 2026 (site 6255135).
-   page-top = 728x90 banner · page-bottom = 300x250 banner + Native banner
-   (below content). Empty slots remove themselves — nothing shows. */
+   page-top = 728x90 banner · in-content = 300x250 banner (homepage, below
+   the checker) · page-bottom = 300x250 banner + Native banner (below
+   content). All slots labelled "Advertisement", in-flow, never covering
+   content. No popunder / social bar. Empty slots remove themselves.
+   Note: one invoke key (090e59c…) is on file and is reused across units;
+   the per-unit placement IDs recorded 5 Dec 2026 are Native 32674601,
+   Smartlink 32674602, 300x250 32674603, 728x90 32674604 — distinct invoke
+   keys per placement were never collected and are still owed. */
 window.ADS_CONFIG = {
   slots: {
     "page-top": "<script>atOptions={'key':'090e59c8944b1b31dd217abc69149322','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/090e59c8944b1b31dd217abc69149322/invoke.js\"></script>",
+    "in-content": "<script>atOptions={'key':'090e59c8944b1b31dd217abc69149322','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/090e59c8944b1b31dd217abc69149322/invoke.js\"></script>",
     "page-bottom": "<script>atOptions={'key':'090e59c8944b1b31dd217abc69149322','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/090e59c8944b1b31dd217abc69149322/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/090e59c8944b1b31dd217abc69149322/invoke.js\"></script><div id=\"container-090e59c8944b1b31dd217abc69149322\"></div>"
   }
 };

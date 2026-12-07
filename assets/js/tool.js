@@ -147,10 +147,34 @@
     return out;
   }
 
-  var api = { ORIGINS: ORIGINS, DESTS: DESTS, TRIPS: TRIPS, check: check };
-  if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
-
   var TAG = { required: ["Required", "v-banned"], recommended: ["Recommended / carry it", "v-declare"], none: ["Not required", "v-allowed"] };
+
+  function label(list, value) {
+    for (var i = 0; i < list.length; i++) { if (list[i][0] === value) return list[i][1]; }
+    return value;
+  }
+
+  /* Plain-text checklist for a saved route — steps and facts come only from check(). */
+  function buildChecklist(saved) {
+    var rows = check(saved.origin, saved.dest, saved.trip);
+    var ticks = saved.ticks || {};
+    var done = rows.filter(function (r) { return !!ticks[r.cert]; }).length;
+    var lines = ["CertRoute — My route checklist",
+      "Route: " + label(ORIGINS, saved.origin) + " to " + label(DESTS, saved.dest) + " — " + label(TRIPS, saved.trip),
+      "Progress: " + done + " of " + rows.length + " steps ticked",
+      "Rules checked 5 December 2026 against WHO, Saudi MoH and national sources.",
+      ""];
+    rows.forEach(function (r) {
+      lines.push((ticks[r.cert] ? "[x] " : "[ ] ") + r.cert + " — " + TAG[r.status][0]);
+      lines.push("    " + r.detail);
+    });
+    lines.push("", "Saved on this device only — nothing is sent anywhere.",
+      "Information, not medical or legal advice — your airline and the destination's health authority have the final word.");
+    return lines.join("\n");
+  }
+
+  var api = { ORIGINS: ORIGINS, DESTS: DESTS, TRIPS: TRIPS, check: check, label: label, buildChecklist: buildChecklist };
+  if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   function render() {
     var o = document.getElementById("cr-origin").value;
@@ -164,6 +188,79 @@
     out.innerHTML = rows + '<p class="small">Checked 5 December 2026 against WHO, Saudi MoH and national sources. Information, not medical or legal advice — your airline and the destination’s health authority have the final word.</p>';
   }
 
+  /* --- My route: one saved route + progress ticks, this device only (localStorage) --- */
+  var LS_KEY = "certroute-myroute-v1";
+  var SPONSORED_URL = "https://araplhn.org/4/a59e08d38a721b832cd599c4eac21231";
+  function loadSaved() {
+    try {
+      var s = JSON.parse(localStorage.getItem(LS_KEY));
+      if (s && s.origin && s.dest && s.trip) { s.ticks = s.ticks || {}; return s; }
+    } catch (e) {}
+    return null;
+  }
+  function storeSaved(s) {
+    try {
+      if (s) { localStorage.setItem(LS_KEY, JSON.stringify(s)); } else { localStorage.removeItem(LS_KEY); }
+    } catch (e) {}
+  }
+
+  function renderMyRoute() {
+    var box = document.getElementById("cr-myroute");
+    if (!box) return;
+    var saved = loadSaved();
+    if (!saved) {
+      box.innerHTML = '<div class="myroute"><h3>My route</h3>' +
+        '<p class="small">No saved route yet. Pick your route above and press “Save this route” — the certificates for that route become your personal checklist here, with a tick box for each step. Saved on this device only: no account, nothing uploaded.</p></div>';
+      return;
+    }
+    var rows = check(saved.origin, saved.dest, saved.trip);
+    var done = rows.filter(function (r) { return !!saved.ticks[r.cert]; }).length;
+    var pct = rows.length ? Math.round((done / rows.length) * 100) : 0;
+    var steps = rows.map(function (r, i) {
+      var L = TAG[r.status];
+      return '<div class="mr-step verdict ' + L[1] + '"><label class="mr-check">' +
+        '<input type="checkbox" class="mr-tick" data-idx="' + i + '"' + (saved.ticks[r.cert] ? " checked" : "") + '> ' +
+        '<span><span class="v-tag">' + L[0] + '</span> <strong>' + r.cert + '</strong></span></label>' +
+        '<p>' + r.detail + '</p></div>';
+    }).join("");
+    box.innerHTML = '<div class="myroute"><h3>My route: ' + label(ORIGINS, saved.origin) + ' → ' +
+      label(DESTS, saved.dest) + ' — ' + label(TRIPS, saved.trip) + '</h3>' +
+      '<p class="small">Saved on this device only. ' + done + ' of ' + rows.length + ' steps ticked.</p>' +
+      '<div class="mr-progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + pct + '%"></div></div>' +
+      steps +
+      '<p class="mr-actions"><button type="button" class="btn" id="cr-download">Download my checklist (.txt)</button> ' +
+      '<button type="button" class="btn btn-ghost" id="cr-clear">Clear my route</button></p>' +
+      '<p class="small">The download is free; the first download in a visit may open a sponsored page in a new tab.</p></div>';
+
+    box.querySelectorAll(".mr-tick").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var s = loadSaved(); if (!s) return;
+        var r = check(s.origin, s.dest, s.trip)[Number(cb.getAttribute("data-idx"))];
+        if (!r) return;
+        if (cb.checked) { s.ticks[r.cert] = true; } else { delete s.ticks[r.cert]; }
+        storeSaved(s); renderMyRoute();
+      });
+    });
+    var dl = document.getElementById("cr-download");
+    if (dl) dl.addEventListener("click", function () {
+      var s = loadSaved(); if (!s) return;
+      var blob = new Blob([buildChecklist(s)], { type: "text/plain" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "certroute-my-route.txt";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      try {
+        if (!sessionStorage.getItem("cr-sponsor")) {
+          sessionStorage.setItem("cr-sponsor", "1");
+          window.open(SPONSORED_URL, "_blank", "noopener");
+        }
+      } catch (e) {}
+    });
+    var cl = document.getElementById("cr-clear");
+    if (cl) cl.addEventListener("click", function () { storeSaved(null); renderMyRoute(); });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var so = document.getElementById("cr-origin"), sd = document.getElementById("cr-dest"), st = document.getElementById("cr-trip");
     if (!so) return;
@@ -171,5 +268,17 @@
     fill(so, ORIGINS); fill(sd, DESTS); fill(st, TRIPS);
     [so, sd, st].forEach(function (s) { s.addEventListener("change", render); });
     render();
+    renderMyRoute();
+    var saveBtn = document.getElementById("cr-save");
+    if (saveBtn) saveBtn.addEventListener("click", function () {
+      var prev = loadSaved();
+      var same = prev && prev.origin === so.value && prev.dest === sd.value && prev.trip === st.value;
+      storeSaved({ origin: so.value, dest: sd.value, trip: st.value, ticks: same ? prev.ticks : {} });
+      renderMyRoute();
+      var note = document.getElementById("cr-save-note");
+      if (note) note.textContent = "Saved below — on this device only.";
+      var mr = document.getElementById("cr-myroute");
+      if (mr) mr.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   });
 })();
