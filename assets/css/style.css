@@ -39,7 +39,8 @@ section{padding:clamp(56px,8vw,88px) 0}
 .site-head{position:sticky;top:0;background:#fff;border-bottom:3px solid var(--brand);z-index:20;
   display:flex;align-items:center;gap:22px;flex-wrap:wrap;
   padding:12px max(24px,calc(50% - 566px))}
-.site-head .brand,.brand{font-weight:800;font-size:1.3rem;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.site-head .brand,.brand{font-weight:800;font-size:1.3rem;color:var(--ink);text-decoration:none;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:10px}
+.brand-mark{width:38px;height:38px;flex:0 0 auto;display:block}
 .site-head .brand span,.brand span{color:var(--brand)}
 .site-head nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
 .site-head nav a{color:var(--ink);text-decoration:none;padding:7px 12px;border-radius:var(--r-s);font-size:.98rem}
