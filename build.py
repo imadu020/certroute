@@ -47,6 +47,9 @@ gtag('config', 'G-D4XEZLD08K');
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
@@ -75,6 +78,7 @@ def sisters():
         f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
         for n, m, c, u, d in SISTERS)
     return f"""<section class="sisters wrap">
+  <p class="eyebrow">Related</p>
   <h2>Related sites</h2>
   <div class="sister-grid">{cards}</div>
 </section>
@@ -157,6 +161,7 @@ def directory():
             for n, u, l in entries)
         groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{links}</ul></div>'
     return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <p class="eyebrow">The fleet</p>\n'
             '  <h2>All our websites</h2>\n'
             '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
             f'  <div class="fleet-grid">{groups}</div>\n'
@@ -188,6 +193,8 @@ def breadcrumb_ld(title, path):
 def page(title, desc, path, body, ld_extra=""):
     if path != "/":
         ld_extra = ld_extra + breadcrumb_ld(title, path)
+        body = body.replace('<section class="hero">',
+                            '<section class="hero"><p class="eyebrow">CertRoute guide</p>', 1)
     return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot()
 
 
@@ -196,6 +203,7 @@ TOOL_LD = ('<script type="application/ld+json">{"@context":"https://schema.org",
            '"offers":{"@type":"Offer","price":"0"},"url":"' + BASE + '/"}</script>')
 
 TOOL_HTML = """<section class="tool" id="checker">
+  <p class="eyebrow">Route checker</p>
   <h2>The route checker</h2>
   <p>Tell it where you start, where you are going and why. It lists every certificate that route needs — with the validity window that makes it count.</p>
   <div class="tool-grid">
@@ -236,14 +244,39 @@ PAGES["index.html"] = page(
     "CertRoute — Which Vaccine Certificates Does Your Trip Need?",
     "Route checker for yellow fever, polio and meningococcal certificates: origin × destination × trip type, with the validity windows and the 2026 rule changes (Uganda, Pakistan's NADRA certificate).",
     "/", f"""
-<section class="hero">
-  <h1>The right certificates <span>for your route</span></h1>
+<section class="hero-band on-deep">
+  <div class="band-in">
+  <p class="eyebrow">Vaccine certificates · Route checker</p>
+  <h1>The right certificates <span>for your route.</span></h1>
   <p class="lede">A yellow fever certificate is not “for Africa” and a polio certificate is not “for Pakistanis” — each belongs to a specific route, with a specific validity window. One wrong date and the paper is worthless at the desk. Check your exact route.</p>
   <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 12 route guides below, against rules checked 5 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device — one per traveller in the certificate wallet. Prefer to browse? <a href="/matrix/">The full route matrix</a> shows every origin × destination verdict in one grid.</p>
+  <div class="proof-row">
+    <div class="stat"><span class="stat-n">16</span><span class="stat-l">origin options</span></div>
+    <div class="stat"><span class="stat-n">19</span><span class="stat-l">destinations</span></div>
+    <div class="stat"><span class="stat-n">7</span><span class="stat-l">trip types</span></div>
+    <div class="stat"><span class="stat-n">12</span><span class="stat-l">route guides</span></div>
+  </div>
+  </div>
 </section>
+<div class="hero-overlap">
+  <div class="checker-panel">
 {TOOL_HTML}
+  </div>
+  <div class="route-panel">
+    <p class="eyebrow">One real route, checked</p>
+    <h3>Pakistan → Saudi Arabia, for Umrah</h3>
+    <p class="rp-route">What the checker returns for this route — certificate by certificate.</p>
+    <div class="rp-row"><span class="rp-tag req">Required</span><span class="rp-cert">Meningococcal ACYW</span><span class="rp-detail">For every Umrah pilgrim, at least 10 days before arrival. Conjugate valid 5 years; polysaccharide 3 years.</span></div>
+    <div class="rp-row"><span class="rp-tag req">Required</span><span class="rp-cert">Polio (Pakistan exit rule)</span><span class="rp-detail">A dose 4 weeks to 12 months before departure, on the NADRA-integrated certificate.</span></div>
+    <div class="rp-row"><span class="rp-tag req">Required</span><span class="rp-cert">Polio (Saudi arrival rule)</span><span class="rp-detail">At least one dose of bOPV or IPV before travel, whatever your age or previous vaccination status.</span></div>
+    <div class="rp-row"><span class="rp-tag none">Not required</span><span class="rp-cert">Yellow fever</span><span class="rp-detail">This destination only requires one from travellers arriving from yellow-fever-risk countries.</span></div>
+    <p><a href="/?origin=pakistan&amp;dest=saudi-arabia&amp;trip=umrah-hajj#checker">Open this route in the checker →</a></p>
+  </div>
+</div>
 <div class="ad-slot" data-slot="in-content"></div>
-<section>
+<section class="band-tint">
+  <div class="band-in">
+  <p class="eyebrow">The certificates</p>
   <h2>The three certificates that decide boarding</h2>
   <div class="cards">
     <div class="card"><h3>Yellow fever</h3><p>Required by risk-country arrivals in most of Africa — and Uganda dropped its requirement in October 2026. <a href="/yellow-fever-matrix/">The matrix →</a></p></div>
@@ -256,10 +289,13 @@ PAGES["index.html"] = page(
     <div class="card"><h3>Afghanistan → Pakistan</h3><p>Polio at both ends of the world’s last endemic corridor. <a href="/afghanistan-to-pakistan/">The route →</a></p></div>
     <div class="card"><h3>The yellow booklet</h3><p>Getting the ICVP — where, for how much, and why the printed certificate beats the app. <a href="/icvp-booklet/">Get the booklet →</a></p></div>
   </div>
+  <p class="eyebrow">Rule changes</p>
   <h2>Changed recently</h2>
   <p>Uganda removed its yellow fever requirement on <strong>2 October 2026</strong>; Pakistan made the NADRA-integrated polio certificate the enforced standard at its airports from <strong>14 September 2026</strong>. Rules like these move quietly — the <a href="/country-change-log/">change log</a> tracks them, and every page here is dated.</p>
+  </div>
 </section>
 <section>
+  <p class="eyebrow">Questions</p>
   <h2>Certificate questions, answered from the official rules</h2>
   <h3>How long is a yellow fever certificate valid?</h3>
   <p>For life — starting 10 days after vaccination. The IHR amendment in force from 11 July 2016 made every ICVP valid for the life of the person vaccinated, including old certificates printed with a 10-year expiry.</p>
@@ -273,6 +309,15 @@ PAGES["index.html"] = page(
   <p>Yes — a transit over 12 hours in a risk country can make you an “arrival from a risk country”. See <a href="/transit-trap/">the transit trap</a>.</p>
   <h3>For health advice, see a clinic</h3>
   <p>CertRoute covers certificates checked at borders — border law, not medicine. Whether a vaccine is right for you is a question for a doctor or travel clinic.</p>
+</section>
+<section class="closing-band on-deep">
+  <div class="band-in">
+  <p class="eyebrow">Before you fly</p>
+  <h2>The right certificates for your route.</h2>
+  <p>Check the exact route — origin, destination, trip type — and save it as your own tick-off checklist before you book, vaccinate or fly.</p>
+  <p><a class="btn-on-deep" href="#checker">Check your route</a></p>
+  <p class="small">CertRoute gives general information from official health and border sources — it is not medical or legal advice. Your airline and the destination’s health authority have the final word.</p>
+  </div>
 </section>""", TOOL_LD + FAQ_LD)
 
 PAGES["yellow-fever-matrix/index.html"] = page(
