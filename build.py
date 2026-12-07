@@ -210,8 +210,14 @@ TOOL_HTML = """<section class="tool" id="checker">
     </label>
   </div>
   <div id="cr-result" aria-live="polite"></div>
-  <p class="myroute-bar"><button type="button" class="btn" id="cr-save">Save this route to My route</button> <span id="cr-save-note" class="small" aria-live="polite"></span></p>
+  <div class="tool-grid">
+    <label>Traveller name (for the certificate wallet)
+      <input type="text" id="cr-name" maxlength="60" placeholder="e.g. Amina" autocomplete="off">
+    </label>
+  </div>
+  <p class="myroute-bar"><button type="button" class="btn" id="cr-save">Save this route to the wallet</button> <span id="cr-save-note" class="small" aria-live="polite"></span></p>
   <div id="cr-myroute"></div>
+  <p class="small">Travelling as a family or group? Save one route per traveller — each keeps their own checklist in the certificate wallet above. Or <a href="/matrix/">browse the full route matrix</a> to see every origin × destination verdict at once.</p>
 </section>
 <script src="/assets/js/tool.js"></script>"""
 
@@ -233,7 +239,7 @@ PAGES["index.html"] = page(
 <section class="hero">
   <h1>The right certificates <span>for your route</span></h1>
   <p class="lede">A yellow fever certificate is not “for Africa” and a polio certificate is not “for Pakistanis” — each belongs to a specific route, with a specific validity window. One wrong date and the paper is worthless at the desk. Check your exact route.</p>
-  <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 12 route guides below, against rules checked 5 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device.</p>
+  <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 12 route guides below, against rules checked 5 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device — one per traveller in the certificate wallet. Prefer to browse? <a href="/matrix/">The full route matrix</a> shows every origin × destination verdict in one grid.</p>
 </section>
 {TOOL_HTML}
 <div class="ad-slot" data-slot="in-content"></div>
@@ -291,6 +297,41 @@ PAGES["yellow-fever-matrix/index.html"] = page(
 <p>The International Certificate of Vaccination (the yellow booklet, ICVP) becomes valid <strong>10 days after vaccination</strong> and — since the IHR amendment in force from 11 July 2016 — is <strong>valid for the life of the person vaccinated</strong>. Old certificates with a 10-year expiry printed on them are still valid for life; an officer who says otherwise is reading the paper, not the rule. If your trip is in 6 days and you have never been vaccinated, no certificate can be valid in time — vaccinate anyway and expect the destination’s quarantine discretion, or move the trip.</p>
 <p><a href="/">Check your route →</a></p>
 </section>""")
+
+PAGES["matrix/index.html"] = page(
+    "Route Matrix — Every Origin × Destination Certificate Verdict",
+    "Browse the full CertRoute grid: every origin × destination pair with its certificate verdict class for your trip type, each cell opening the checker pre-filled with that route.",
+    "/matrix/", """
+<section class="hero"><h1>The route matrix: <span>every pair, one grid</span></h1>
+<p class="lede">The whole checker dataset, made visible. This grid covers <strong><span id="mx-n-origins">…</span> origins × <span id="mx-n-dests">…</span> destinations = <span id="mx-n-pairs">…</span> route pairs</strong>, and with all <span id="mx-n-trips">…</span> trip types the checker answers <strong><span id="mx-n-combos">…</span> verified combinations</strong>. Every cell is computed live from the same rules the checker itself uses — pick a cell and the checker opens pre-filled with that pair and recomputes the full verdict for you.</p>
+<p class="small">Honest limit: the grid shows the certificates in CertRoute’s rule set — your airline and the destination’s health authority have the final word. Rules checked 5 December 2026.</p></section>
+<section>
+<div class="matrix-filters">
+  <label>Trip type
+    <select id="mx-trip"></select>
+  </label>
+  <label>Flying from
+    <select id="mx-origin"></select>
+  </label>
+  <label>Flying to
+    <select id="mx-dest"></select>
+  </label>
+  <label>Verdict
+    <select id="mx-verdict">
+      <option value="">All verdicts</option>
+      <option value="required">Required</option>
+      <option value="recommended">Recommended / carry it</option>
+      <option value="none">Not required</option>
+    </select>
+  </label>
+</div>
+<p class="small" id="mx-shown" aria-live="polite"></p>
+<div class="matrix-wrap" id="matrix-grid"></div>
+<p class="small">A cell’s class is the strongest verdict the checker returns for that pair: “Required” if any certificate is required, “Recommended / carry it” if none is required but at least one is recommended, otherwise “Not required”. Open any cell for the certificate-by-certificate detail. Information, not medical or legal advice — your airline and the destination’s health authority have the final word.</p>
+<p><a href="/">Open the route checker →</a></p>
+</section>
+<script src="/assets/js/tool.js"></script>
+<script src="/assets/js/matrix.js"></script>""")
 
 PAGES["polio-leaving-pakistan/index.html"] = page(
     "Polio Certificate for Leaving Pakistan — The 4-Week to 12-Month Rule",
@@ -576,7 +617,7 @@ PAGES["privacy/index.html"] = page(
     "/privacy/", """
 <section class="hero"><h1>Privacy</h1></section>
 <section>
-<p>The route checker runs entirely in your browser: the route you pick never leaves your device. We do not ask for names, passport details or vaccination records, and there is no account to create. We do not collect, sell or share personal information. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.</p>
+<p>The route checker runs entirely in your browser: the route you pick never leaves your device. We do not ask for names, passport details or vaccination records, and there is no account to create. If you use the certificate wallet, the traveller labels, routes and tick-box progress you save are stored only in your own browser’s local storage on this device — they are never sent to us or anyone else, and you can remove any traveller at any time. We do not collect, sell or share personal information. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>""")
 
 PAGES["404.html"] = head("Page not found — CertRoute", "That page is not here.", "/404.html", noindex=True) + """

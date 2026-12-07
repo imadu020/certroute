@@ -113,3 +113,20 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 .mr-check input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
 .mr-step p{margin:.45em 0 0 30px;color:#33475c;font-size:.96rem}
 .mr-actions{margin-top:16px}
+
+/* Route matrix (Beyond Winners Wave C) */
+.matrix-wrap{overflow-x:auto;margin:18px 0}
+.matrix-table{border-collapse:collapse;font-size:.82rem;min-width:1100px}
+.matrix-table th,.matrix-table td{border:1px solid var(--line);padding:5px 6px;text-align:center;vertical-align:middle}
+.matrix-table thead th{background:var(--soft);position:sticky;top:0}
+.matrix-table tbody th{background:var(--soft);text-align:left;white-space:nowrap;position:sticky;left:0}
+.mx-cell{display:block;border-radius:8px;padding:6px 4px;text-decoration:none;font-weight:700;color:var(--ink);white-space:nowrap}
+.mx-cell:hover{outline:2px solid var(--accent)}
+.mc-required{background:#fbe7e5}
+.mc-recommended{background:#fdf6e0}
+.mc-none{background:#e5f3e8}
+.matrix-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:14px 0}
+.matrix-filters label{display:block;font-weight:700;font-size:.92rem}
+.matrix-filters select{width:100%;padding:12px;border:1px solid #b9c9dc;border-radius:10px;font-size:1rem;background:#fff;color:var(--ink);margin-top:6px}
+.tool-grid input[type="text"]{width:100%;padding:12px;border:1px solid #b9c9dc;border-radius:10px;font-size:1rem;background:#fff;color:var(--ink)}
+.wal-card{margin-top:18px}

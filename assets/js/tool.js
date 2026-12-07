@@ -149,6 +149,37 @@
 
   var TAG = { required: ["Required", "v-banned"], recommended: ["Recommended / carry it", "v-declare"], none: ["Not required", "v-allowed"] };
 
+  /* The matrix grid's default trip type: the first trip type in the data. */
+  var DEFAULT_TRIP = TRIPS[0][0];
+
+  /* One verdict class for a whole route: the strongest class check() returned. */
+  function verdictClass(rows) {
+    var hasRec = false;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].status === "required") return "required";
+      if (rows[i].status === "recommended") hasRec = true;
+    }
+    return hasRec ? "recommended" : "none";
+  }
+  function verdictLabel(status) { return TAG[status][0]; }
+
+  /* Every origin × destination cell for one trip type. Rows are check()'s own
+     output, verbatim — the grid displays nothing check() did not return. */
+  function matrixCells(trip) {
+    trip = trip || DEFAULT_TRIP;
+    var cells = [];
+    ORIGINS.forEach(function (o) {
+      DESTS.forEach(function (d) {
+        var rows = check(o[0], d[0], trip);
+        cells.push({ origin: o[0], dest: d[0], trip: trip, rows: rows, status: verdictClass(rows) });
+      });
+    });
+    return cells;
+  }
+
+  /* Total verified combinations, computed from the data — never typed. */
+  function totalCombos() { return ORIGINS.length * DESTS.length * TRIPS.length; }
+
   function label(list, value) {
     for (var i = 0; i < list.length; i++) { if (list[i][0] === value) return list[i][1]; }
     return value;
@@ -173,8 +204,93 @@
     return lines.join("\n");
   }
 
-  var api = { ORIGINS: ORIGINS, DESTS: DESTS, TRIPS: TRIPS, check: check, label: label, buildChecklist: buildChecklist };
+  /* --- Certificate wallet: many travellers, each with their own route + ticks.
+     Pure helpers (no DOM) so tests can exercise them headlessly. --- */
+  function buildWalletChecklist(trav) {
+    var rows = check(trav.origin, trav.dest, trav.trip);
+    var ticks = trav.ticks || {};
+    var done = rows.filter(function (r) { return !!ticks[r.cert]; }).length;
+    var lines = ["CertRoute — Certificate wallet checklist",
+      "Traveller: " + (trav.name || "Traveller"),
+      "Route: " + label(ORIGINS, trav.origin) + " to " + label(DESTS, trav.dest) + " — " + label(TRIPS, trav.trip),
+      "Progress: " + done + " of " + rows.length + " steps ticked",
+      "Rules checked 5 December 2026 against WHO, Saudi MoH and national sources.",
+      ""];
+    rows.forEach(function (r) {
+      lines.push((ticks[r.cert] ? "[x] " : "[ ] ") + r.cert + " — " + TAG[r.status][0]);
+      lines.push("    " + r.detail);
+    });
+    lines.push("", "Saved on this device only — nothing is sent anywhere.",
+      "Information, not medical or legal advice — your airline and the destination's health authority have the final word.");
+    return lines.join("\n");
+  }
+
+  function emptyWallet() { return { travellers: [] }; }
+
+  function sanitizeTraveller(t) {
+    if (!t || !t.origin || !t.dest || !t.trip) return null;
+    var okO = ORIGINS.some(function (x) { return x[0] === t.origin; });
+    var okD = DESTS.some(function (x) { return x[0] === t.dest; });
+    var okT = TRIPS.some(function (x) { return x[0] === t.trip; });
+    if (!okO || !okD || !okT) return null;
+    return { id: String(t.id || ""), name: String(t.name || "Traveller").slice(0, 60),
+             origin: t.origin, dest: t.dest, trip: t.trip,
+             ticks: (t.ticks && typeof t.ticks === "object") ? t.ticks : {} };
+  }
+
+  function sanitizeWallet(w) {
+    var out = emptyWallet();
+    if (!w || !Array.isArray(w.travellers)) return out;
+    w.travellers.forEach(function (t, i) {
+      var s = sanitizeTraveller(t);
+      if (s) { if (!s.id) s.id = "t" + (i + 1); out.travellers.push(s); }
+    });
+    return out;
+  }
+
+  /* Add a traveller, or update the route of the traveller with the same name
+     (case-insensitive). Ticks survive only when the route is unchanged. */
+  function upsertTraveller(wallet, name, origin, dest, trip) {
+    var w = sanitizeWallet(wallet);
+    var clean = String(name || "").trim().slice(0, 60);
+    if (!clean) clean = "Traveller " + (w.travellers.length + 1);
+    var found = null;
+    w.travellers.forEach(function (t) { if (t.name.toLowerCase() === clean.toLowerCase()) found = t; });
+    if (found) {
+      var same = found.origin === origin && found.dest === dest && found.trip === trip;
+      found.origin = origin; found.dest = dest; found.trip = trip;
+      if (!same) found.ticks = {};
+      return { wallet: w, traveller: found };
+    }
+    var trav = { id: "t" + Date.now().toString(36) + "-" + w.travellers.length,
+                 name: clean, origin: origin, dest: dest, trip: trip, ticks: {} };
+    w.travellers.push(trav);
+    return { wallet: w, traveller: trav };
+  }
+
+  function setTravellerTick(wallet, id, cert, on) {
+    var w = sanitizeWallet(wallet);
+    w.travellers.forEach(function (t) {
+      if (t.id === id) { if (on) { t.ticks[cert] = true; } else { delete t.ticks[cert]; } }
+    });
+    return w;
+  }
+
+  function removeTraveller(wallet, id) {
+    var w = sanitizeWallet(wallet);
+    w.travellers = w.travellers.filter(function (t) { return t.id !== id; });
+    return w;
+  }
+
+  var api = { ORIGINS: ORIGINS, DESTS: DESTS, TRIPS: TRIPS, check: check, label: label,
+    buildChecklist: buildChecklist, DEFAULT_TRIP: DEFAULT_TRIP,
+    verdictClass: verdictClass, verdictLabel: verdictLabel, matrixCells: matrixCells,
+    totalCombos: totalCombos, buildWalletChecklist: buildWalletChecklist,
+    emptyWallet: emptyWallet, sanitizeWallet: sanitizeWallet,
+    upsertTraveller: upsertTraveller, setTravellerTick: setTravellerTick,
+    removeTraveller: removeTraveller };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
+  if (typeof window !== "undefined") { window.CertRoute = api; }
 
   function render() {
     var o = document.getElementById("cr-origin").value;
@@ -188,77 +304,101 @@
     out.innerHTML = rows + '<p class="small">Checked 5 December 2026 against WHO, Saudi MoH and national sources. Information, not medical or legal advice — your airline and the destination’s health authority have the final word.</p>';
   }
 
-  /* --- My route: one saved route + progress ticks, this device only (localStorage) --- */
+  /* --- Certificate wallet: multiple travellers, each with their own route +
+     tick-off checklist, this device only (localStorage). The Wave 4 single
+     "My route" save (certroute-myroute-v1) migrates in as the first traveller. --- */
   var LS_KEY = "certroute-myroute-v1";
+  var LS_WALLET = "certroute-wallet-v2";
   var SPONSORED_URL = "https://araplhn.org/4/a59e08d38a721b832cd599c4eac21231";
-  function loadSaved() {
+  function loadWallet() {
     try {
-      var s = JSON.parse(localStorage.getItem(LS_KEY));
-      if (s && s.origin && s.dest && s.trip) { s.ticks = s.ticks || {}; return s; }
+      var raw = localStorage.getItem(LS_WALLET);
+      if (raw) return sanitizeWallet(JSON.parse(raw));
+      var legacy = JSON.parse(localStorage.getItem(LS_KEY));
+      if (legacy && legacy.origin && legacy.dest && legacy.trip) {
+        var w = emptyWallet();
+        var s = sanitizeTraveller({ id: "t1", name: "Traveller 1", origin: legacy.origin,
+          dest: legacy.dest, trip: legacy.trip, ticks: legacy.ticks || {} });
+        if (s) { w.travellers.push(s); storeWallet(w); return w; }
+      }
     } catch (e) {}
-    return null;
+    return emptyWallet();
   }
-  function storeSaved(s) {
-    try {
-      if (s) { localStorage.setItem(LS_KEY, JSON.stringify(s)); } else { localStorage.removeItem(LS_KEY); }
-    } catch (e) {}
+  function storeWallet(w) {
+    try { localStorage.setItem(LS_WALLET, JSON.stringify(w)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function renderMyRoute() {
     var box = document.getElementById("cr-myroute");
     if (!box) return;
-    var saved = loadSaved();
-    if (!saved) {
-      box.innerHTML = '<div class="myroute"><h3>My route</h3>' +
-        '<p class="small">No saved route yet. Pick your route above and press “Save this route” — the certificates for that route become your personal checklist here, with a tick box for each step. Saved on this device only: no account, nothing uploaded.</p></div>';
+    var wallet = loadWallet();
+    if (!wallet.travellers.length) {
+      box.innerHTML = '<div class="myroute"><h3>Certificate wallet</h3>' +
+        '<p class="small">No travellers saved yet. Pick a route above, type that traveller’s name and press “Save this route” — each traveller gets their own tick-off checklist here, and a family or group can keep every traveller in one wallet. Saved on this device only: no account, nothing uploaded. Honest limit: your airline and the destination’s health authority have the final word.</p></div>';
       return;
     }
-    var rows = check(saved.origin, saved.dest, saved.trip);
-    var done = rows.filter(function (r) { return !!saved.ticks[r.cert]; }).length;
-    var pct = rows.length ? Math.round((done / rows.length) * 100) : 0;
-    var steps = rows.map(function (r, i) {
-      var L = TAG[r.status];
-      return '<div class="mr-step verdict ' + L[1] + '"><label class="mr-check">' +
-        '<input type="checkbox" class="mr-tick" data-idx="' + i + '"' + (saved.ticks[r.cert] ? " checked" : "") + '> ' +
-        '<span><span class="v-tag">' + L[0] + '</span> <strong>' + r.cert + '</strong></span></label>' +
-        '<p>' + r.detail + '</p></div>';
+    box.innerHTML = wallet.travellers.map(function (trav) {
+      var rows = check(trav.origin, trav.dest, trav.trip);
+      var done = rows.filter(function (r) { return !!trav.ticks[r.cert]; }).length;
+      var pct = rows.length ? Math.round((done / rows.length) * 100) : 0;
+      var steps = rows.map(function (r, i) {
+        var L = TAG[r.status];
+        return '<div class="mr-step verdict ' + L[1] + '"><label class="mr-check">' +
+          '<input type="checkbox" class="mr-tick" data-tid="' + esc(trav.id) + '" data-idx="' + i + '"' + (trav.ticks[r.cert] ? " checked" : "") + '> ' +
+          '<span><span class="v-tag">' + L[0] + '</span> <strong>' + r.cert + '</strong></span></label>' +
+          '<p>' + r.detail + '</p></div>';
+      }).join("");
+      return '<div class="myroute wal-card" data-tid="' + esc(trav.id) + '"><h3>' + esc(trav.name) + ': ' +
+        label(ORIGINS, trav.origin) + ' → ' + label(DESTS, trav.dest) + ' — ' + label(TRIPS, trav.trip) + '</h3>' +
+        '<p class="small">Saved on this device only. ' + done + ' of ' + rows.length + ' steps ticked.</p>' +
+        '<div class="mr-progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + pct + '%"></div></div>' +
+        steps +
+        '<p class="mr-actions"><button type="button" class="btn wal-download" data-tid="' + esc(trav.id) + '">Download ' + esc(trav.name) + '’s checklist (.txt)</button> ' +
+        '<button type="button" class="btn btn-ghost wal-remove" data-tid="' + esc(trav.id) + '">Remove traveller</button></p>' +
+        '<p class="small">The download is free; the first download in a visit may open a sponsored page in a new tab. Information, not medical or legal advice — your airline and the destination’s health authority have the final word.</p></div>';
     }).join("");
-    box.innerHTML = '<div class="myroute"><h3>My route: ' + label(ORIGINS, saved.origin) + ' → ' +
-      label(DESTS, saved.dest) + ' — ' + label(TRIPS, saved.trip) + '</h3>' +
-      '<p class="small">Saved on this device only. ' + done + ' of ' + rows.length + ' steps ticked.</p>' +
-      '<div class="mr-progress" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + pct + '%"></div></div>' +
-      steps +
-      '<p class="mr-actions"><button type="button" class="btn" id="cr-download">Download my checklist (.txt)</button> ' +
-      '<button type="button" class="btn btn-ghost" id="cr-clear">Clear my route</button></p>' +
-      '<p class="small">The download is free; the first download in a visit may open a sponsored page in a new tab.</p></div>';
 
     box.querySelectorAll(".mr-tick").forEach(function (cb) {
       cb.addEventListener("change", function () {
-        var s = loadSaved(); if (!s) return;
-        var r = check(s.origin, s.dest, s.trip)[Number(cb.getAttribute("data-idx"))];
+        var w = loadWallet();
+        var trav = null;
+        w.travellers.forEach(function (t) { if (t.id === cb.getAttribute("data-tid")) trav = t; });
+        if (!trav) return;
+        var r = check(trav.origin, trav.dest, trav.trip)[Number(cb.getAttribute("data-idx"))];
         if (!r) return;
-        if (cb.checked) { s.ticks[r.cert] = true; } else { delete s.ticks[r.cert]; }
-        storeSaved(s); renderMyRoute();
+        storeWallet(setTravellerTick(w, trav.id, r.cert, cb.checked));
+        renderMyRoute();
       });
     });
-    var dl = document.getElementById("cr-download");
-    if (dl) dl.addEventListener("click", function () {
-      var s = loadSaved(); if (!s) return;
-      var blob = new Blob([buildChecklist(s)], { type: "text/plain" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "certroute-my-route.txt";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-      try {
-        if (!sessionStorage.getItem("cr-sponsor")) {
-          sessionStorage.setItem("cr-sponsor", "1");
-          window.open(SPONSORED_URL, "_blank", "noopener");
-        }
-      } catch (e) {}
+    box.querySelectorAll(".wal-download").forEach(function (dl) {
+      dl.addEventListener("click", function () {
+        var w = loadWallet();
+        var trav = null;
+        w.travellers.forEach(function (t) { if (t.id === dl.getAttribute("data-tid")) trav = t; });
+        if (!trav) return;
+        var blob = new Blob([buildWalletChecklist(trav)], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "certroute-" + trav.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "-checklist.txt";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        try {
+          if (!sessionStorage.getItem("cr-sponsor")) {
+            sessionStorage.setItem("cr-sponsor", "1");
+            window.open(SPONSORED_URL, "_blank", "noopener");
+          }
+        } catch (e) {}
+      });
     });
-    var cl = document.getElementById("cr-clear");
-    if (cl) cl.addEventListener("click", function () { storeSaved(null); renderMyRoute(); });
+    box.querySelectorAll(".wal-remove").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        storeWallet(removeTraveller(loadWallet(), btn.getAttribute("data-tid")));
+        renderMyRoute();
+      });
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -266,17 +406,29 @@
     if (!so) return;
     function fill(sel, list) { list.forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; sel.appendChild(o); }); }
     fill(so, ORIGINS); fill(sd, DESTS); fill(st, TRIPS);
+    /* Matrix cells link here pre-filled: /?origin=…&dest=…&trip=… — the
+       verdict below is recomputed by check() via render(), never carried in. */
+    try {
+      var params = new URLSearchParams(window.location.search);
+      function applyParam(sel, list, value) {
+        if (!value) return;
+        for (var i = 0; i < list.length; i++) { if (list[i][0] === value) { sel.value = value; return; } }
+      }
+      applyParam(so, ORIGINS, params.get("origin"));
+      applyParam(sd, DESTS, params.get("dest"));
+      applyParam(st, TRIPS, params.get("trip"));
+    } catch (e) {}
     [so, sd, st].forEach(function (s) { s.addEventListener("change", render); });
     render();
     renderMyRoute();
     var saveBtn = document.getElementById("cr-save");
     if (saveBtn) saveBtn.addEventListener("click", function () {
-      var prev = loadSaved();
-      var same = prev && prev.origin === so.value && prev.dest === sd.value && prev.trip === st.value;
-      storeSaved({ origin: so.value, dest: sd.value, trip: st.value, ticks: same ? prev.ticks : {} });
+      var nameEl = document.getElementById("cr-name");
+      var res = upsertTraveller(loadWallet(), nameEl ? nameEl.value : "", so.value, sd.value, st.value);
+      storeWallet(res.wallet);
       renderMyRoute();
       var note = document.getElementById("cr-save-note");
-      if (note) note.textContent = "Saved below — on this device only.";
+      if (note) note.textContent = "Saved for " + res.traveller.name + " in the wallet below — on this device only.";
       var mr = document.getElementById("cr-myroute");
       if (mr) mr.scrollIntoView({ behavior: "smooth", block: "start" });
     });

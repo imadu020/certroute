@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Matrix — Every Origin × Destination Certificate Verdict</title>
+<meta name="description" content="Browse the full CertRoute grid: every origin × destination pair with its certificate verdict class for your trip type, each cell opening the checker pre-filled with that route.">
+<link rel="canonical" href="https://certroute.pages.dev/matrix/">
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
+<meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D4XEZLD08K"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-D4XEZLD08K');
+</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CertRoute">
+<meta property="og:title" content="Route Matrix — Every Origin × Destination Certificate Verdict">
+<meta property="og:description" content="Browse the full CertRoute grid: every origin × destination pair with its certificate verdict class for your trip type, each cell opening the checker pre-filled with that route.">
+<meta property="og:url" content="https://certroute.pages.dev/matrix/">
+<meta property="og:image" content="https://certroute.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Route Matrix — Every Origin × Destination Certificate Verdict">
+<meta name="twitter:description" content="Browse the full CertRoute grid: every origin × destination pair with its certificate verdict class for your trip type, each cell opening the checker pre-filled with that route.">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CertRoute","url":"https://certroute.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CertRoute", "item": "https://certroute.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Route Matrix", "item": "https://certroute.pages.dev/matrix/"}]}</script>
+</head>
+<body>
+<header class="site-head">
+  <a class="brand" href="/">Cert<span>Route</span></a>
+  <nav><a href="/">Route checker</a><a href="/yellow-fever-matrix/">Yellow fever</a><a href="/polio-leaving-pakistan/">Polio & Pakistan</a><a href="/umrah-hajj-certificates/">Umrah & Hajj</a><a href="/validity-windows/">Validity</a><a href="/about/">About</a></nav>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero"><h1>The route matrix: <span>every pair, one grid</span></h1>
+<p class="lede">The whole checker dataset, made visible. This grid covers <strong><span id="mx-n-origins">…</span> origins × <span id="mx-n-dests">…</span> destinations = <span id="mx-n-pairs">…</span> route pairs</strong>, and with all <span id="mx-n-trips">…</span> trip types the checker answers <strong><span id="mx-n-combos">…</span> verified combinations</strong>. Every cell is computed live from the same rules the checker itself uses — pick a cell and the checker opens pre-filled with that pair and recomputes the full verdict for you.</p>
+<p class="small">Honest limit: the grid shows the certificates in CertRoute’s rule set — your airline and the destination’s health authority have the final word. Rules checked 5 December 2026.</p></section>
+<section>
+<div class="matrix-filters">
+  <label>Trip type
+    <select id="mx-trip"></select>
+  </label>
+  <label>Flying from
+    <select id="mx-origin"></select>
+  </label>
+  <label>Flying to
+    <select id="mx-dest"></select>
+  </label>
+  <label>Verdict
+    <select id="mx-verdict">
+      <option value="">All verdicts</option>
+      <option value="required">Required</option>
+      <option value="recommended">Recommended / carry it</option>
+      <option value="none">Not required</option>
+    </select>
+  </label>
+</div>
+<p class="small" id="mx-shown" aria-live="polite"></p>
+<div class="matrix-wrap" id="matrix-grid"></div>
+<p class="small">A cell’s class is the strongest verdict the checker returns for that pair: “Required” if any certificate is required, “Recommended / carry it” if none is required but at least one is recommended, otherwise “Not required”. Open any cell for the certificate-by-certificate detail. Information, not medical or legal advice — your airline and the destination’s health authority have the final word.</p>
+<p><a href="/">Open the route checker →</a></p>
+</section>
+<script src="/assets/js/tool.js"></script>
+<script src="/assets/js/matrix.js"></script><section><h2>Related pages</h2><ul class="notes"><li><a href="/polio-leaving-pakistan/">Polio Certificate for Leaving Pakistan</a></li><li><a href="/polio-afghanistan-long-stay/">Polio, Afghanistan & Long Stays</a></li><li><a href="/umrah-hajj-certificates/">Umrah & Hajj Certificates</a></li><li><a href="/saudi-arrival-checks-pakistanis/">Saudi Arrival Checks for Pakistanis</a></li><li><a href="/validity-windows/">Vaccine Certificate Validity Windows</a></li></ul></section>
+<div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters wrap">
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" style="--sc:#0066FF" href="https://arrival-atlas.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>Arrival Atlas</strong><span>Digital arrival forms for every country, with your personal filing window</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#FFD500" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>Every electronic travel authorisation (ETIAS, ETA, ESTA) checked for your trip</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#00695C" href="https://travel-rules-wire.pages.dev"><span class="sister-mark">T</span><span class="sister-body"><strong>Travel Rules Wire</strong><span>Travel rule changes, logged and dated as they happen</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <p><strong>CertRoute</strong> — the right certificates for the route you are actually flying. Rules checked 5 December 2026.</p>
+  <p class="small">CertRoute gives general information from official health and border sources, checked on the date shown. It is not medical or legal advice. Vaccination decisions belong with your doctor; entry decisions belong to the border authority.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/a59e08d38a721b832cd599c4eac21231" target="_blank" rel="sponsored noopener">Sponsored</a></p>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+</body>
+</html>
