@@ -3,6 +3,9 @@
    the checker) · page-bottom = 300x250 banner + Native banner (below
    content). All slots labelled "Advertisement", in-flow, never covering
    content. No popunder / social bar. Empty slots remove themselves.
+   Phase 2 (8 Dec 2026): style.css now carries per-slot CLS reserves and
+   this loader fills visibility-aware — a slot that is not rendered (e.g.
+   the leader on mobile) is left untouched, never filled or removed.
    Note: one invoke key (090e59c…) is on file and is reused across units;
    the per-unit placement IDs recorded 5 Dec 2026 are Native 32674601,
    Smartlink 32674602, 300x250 32674603, 728x90 32674604 — distinct invoke
@@ -17,6 +20,13 @@ window.ADS_CONFIG = {
 (function () {
   var cfg = window.ADS_CONFIG || { slots: {} };
   function fill(slot) {
+    /* Not rendered (offsetParent null AND computed display:none — e.g. the
+       728x90 leader under the mobile media query): leave the slot exactly
+       as it is. Return null so run() neither marks it filled nor removes
+       it; it is simply skipped for this run. */
+    if (slot.offsetParent === null && window.getComputedStyle(slot).display === "none") {
+      return null;
+    }
     var code = cfg.slots[slot.getAttribute("data-slot")];
     if (!code) return false;
     var label = document.createElement("div");
@@ -40,7 +50,7 @@ window.ADS_CONFIG = {
   }
   function run() {
     document.querySelectorAll(".ad-slot[data-slot]").forEach(function (slot) {
-      if (!fill(slot)) {
+      if (fill(slot) === false) {
         /* No code yet: remove the empty slot so no blank box ever shows */
         setTimeout(function () { slot.remove(); }, 4500);
       }

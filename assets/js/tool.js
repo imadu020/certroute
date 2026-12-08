@@ -2,7 +2,7 @@
    Pure logic exported for headless tests; DOM wiring in the browser only.
    Rules from WHO/IHR sources, Saudi MoH pilgrim health requirements,
    Pakistan NIMS/NADRA notices and destination health ministries,
-   checked 5 December 2026; Saudi polio/meningococcal detail from the Saudi MoH Umrah 1447H (2026) document and the WHO 46th Polio IHR statement of 13 November 2026. */
+   rules re-verified 8 December 2026; Saudi polio/meningococcal detail from the Saudi MoH Umrah 1447H (2026) document and the WHO 46th Polio IHR statement of 13 November 2026. */
 (function () {
   "use strict";
 
@@ -58,13 +58,13 @@
   ];
 
   /* Yellow-fever-risk origins in this list (WHO risk classification). */
-  var YF_RISK = { nigeria: 1, kenya: 1, ethiopia: 1, ghana: 1 };
+  var YF_RISK = { nigeria: 1, kenya: 1, ethiopia: 1, ghana: 1, "dr-congo": 1, guinea: 1 };
   /* Polio-affected origins: endemic (PK, AF) + circulating vaccine-derived (NG). */
   var POLIO_AFFECTED = { pakistan: 1, afghanistan: 1, nigeria: 1, ethiopia: 1, mozambique: 1, "dr-congo": 1, guinea: 1 };
   var POLIO_ENDEMIC = { pakistan: 1, afghanistan: 1 };
   /* Destinations requiring a YF certificate from risk-country arrivals. */
   var YF_FROM_RISK = { kenya: 1, tanzania: 1, rwanda: 1, zambia: 1, zimbabwe: 1, botswana: 1,
-                       namibia: 1, "south-africa": 1, "saudi-arabia": 1, india: 1, pakistan: 1, ethiopia: 1 };
+                       namibia: 1, "south-africa": 1, "saudi-arabia": 1, india: 1, pakistan: 1, ethiopia: 1, uae: 1 };
   /* Destinations requiring a YF certificate from ALL arrivals (WHO country list). */
   var YF_ALL = { nigeria: 1, ghana: 1 };
   /* Saudi Umrah 1447H (2026) polio tables: Table 2 = at least one bOPV or IPV dose;
@@ -73,7 +73,35 @@
   var SAUDI_POLIO_IPV = { nigeria: 1, kenya: 1, ethiopia: 1 };
   /* Uganda removed from YF_FROM_RISK: requirement dropped 2 Oct 2026. */
 
-  function check(origin, dest, trip) {
+  /* Destinations that require YF proof after a transit through a risk-country
+     airport regardless of transit duration (WHO country list, footnote 8). */
+  var TRANSIT_ANY_DURATION = { botswana: 1, india: 1 };
+
+  /* Union of ORIGINS and DESTS codes with their labels (dedupe, ORIGINS
+     order first, then DESTS extras) — the transit-country picker list. */
+  var TRANSIT_COUNTRIES = (function () {
+    var seen = {}, list = [];
+    ORIGINS.concat(DESTS).forEach(function (x) {
+      if (!seen[x[0]]) { seen[x[0]] = 1; list.push([x[0], x[1]]); }
+    });
+    return list;
+  })();
+
+  function transitArg(obj) {
+    if (!obj || !obj.transit) return undefined;
+    return { country: obj.transit, hours: obj.thours };
+  }
+  function transitLine(obj) {
+    if (!obj || !obj.transit) return null;
+    return "Transit: " + label(TRANSIT_COUNTRIES, obj.transit) +
+      " (" + (obj.thours === "long" ? "Over" : "Under") + " 12 hours)";
+  }
+
+  function check(origin, dest, trip, transit) {
+    if (origin === dest) {
+      return [{ cert: "Same-country route", status: "none",
+        detail: "This checker covers international routes. Travel inside one country needs no international vaccine certificate — the rules here bite when you cross a border." }];
+    }
     var out = [];
     var yfRisk = !!YF_RISK[origin];
     var polioAff = !!POLIO_AFFECTED[origin];
@@ -100,7 +128,7 @@
     if (dest === "saudi-arabia" && trip === "umrah-hajj") {
       out.push({ cert: "Meningococcal ACYW", status: "required",
         detail: "Required for every Umrah pilgrim, from every country, at least 10 days before arrival (Saudi MoH Umrah 1447H, 2026). A quadrivalent ACYW conjugate certificate — or the pentavalent ACYWX conjugate — is valid 5 years; polysaccharide 3 years; if the certificate does not state the type, it is treated as 3 years." });
-      out.push({ cert: "COVID-19 proof (Umrah — listed groups only)", status: "recommended",
+      out.push({ cert: "COVID-19 proof (Umrah — required for listed groups only)", status: "required",
         detail: "Under the Saudi MoH Umrah 1447H (2026) requirements, proof of COVID-19 vaccination or immunity is REQUIRED only if you are in a listed group: over 65, pregnant, or living with a listed chronic condition (including chronic heart, respiratory or kidney disease, hereditary blood disorders, immunodeficiency, cancer or chronic neurological disease). Accepted proof: one dose of an updated 2025-2026 vaccine, a completed primary series from 2021-2024, or laboratory-confirmed recovery during 2025. Pilgrims outside those groups are not asked for it." });
       out.push({ cert: "Seasonal influenza", status: "recommended",
         detail: "Saudi health authorities recommend influenza vaccination for pilgrims, especially the elderly and chronically ill. It is a recommendation, not an entry condition." });
@@ -109,23 +137,33 @@
     /* --- Polio --- */
     if (origin === "pakistan") {
       out.push({ cert: "Polio (Pakistan exit rule)", status: "required",
-        detail: "Pakistan requires a polio dose given 4 weeks to 12 months before departure, recorded on the NADRA-integrated certificate (fee Rs 100 via NIMS). Enforcement at Pakistani airports began 14 September 2026 — carry the printed certificate, not just the app screen." });
+        detail: "Pakistan requires a polio dose given 4 weeks to 12 months before departure, recorded on the NADRA-integrated certificate (fee Rs 100 via NIMS). Since 14 September 2026 the NADRA-integrated certificate has been mandatory for Hajj and Umrah pilgrims — Karachi first, then Peshawar, Islamabad and Lahore — and enforcement is expanding to other departures; carry the printed certificate, not just the app screen." });
     } else if (origin === "afghanistan") {
       out.push({ cert: "Polio (Afghanistan exit rule)", status: "required",
         detail: "Afghanistan is polio-endemic: travellers are required to show a polio dose given 4 weeks to 12 months before departure under the WHO temporary recommendations, and vaccination is offered at border points." });
     }
     if (dest === "saudi-arabia" && SAUDI_POLIO_BOPV[origin]) {
-      out.push({ cert: "Polio (Saudi arrival rule)", status: "required",
-        detail: "Saudi Arabia's Umrah 1447H (2026) requirements list your origin in its polio Table 2: at least one dose of bOPV or IPV before travel, whatever your age or previous vaccination status. The document recommends the IPV dose be within the previous 12 months (OPV within the previous 6 months) and at least 4 weeks before arrival." });
+      if (trip === "umrah-hajj") {
+        out.push({ cert: "Polio (Saudi arrival rule)", status: "required",
+          detail: "Saudi Arabia's Umrah 1447H (2026) requirements list your origin in its polio Table 2: at least one dose of bOPV or IPV before travel, whatever your age or previous vaccination status. The document recommends the IPV dose be within the previous 12 months (OPV within the previous 6 months) and at least 4 weeks before arrival." });
+      } else {
+        out.push({ cert: "Polio (Saudi arrival rule)", status: "recommended",
+          detail: "Your origin is listed in Saudi Arabia's published polio tables (Umrah 1447H requirements, Table 2: at least one dose of bOPV or IPV). Those tables formally govern Umrah travel, but Saudi border health checks travellers from polio-affected countries — carry the certificate. The document recommends the IPV dose be within the previous 12 months (OPV within the previous 6 months) and at least 4 weeks before arrival." });
+      }
     } else if (dest === "saudi-arabia" && SAUDI_POLIO_IPV[origin]) {
-      out.push({ cert: "Polio (Saudi arrival rule — IPV)", status: "required",
-        detail: "Saudi Arabia's Umrah 1447H (2026) requirements list your origin in its polio Table 3: at least one dose of IPV before travel, whatever your age or previous vaccination status. If IPV is not available, a certificate for at least one dose of a type-2-containing OPV (including novel OPV2) is accepted." });
+      if (trip === "umrah-hajj") {
+        out.push({ cert: "Polio (Saudi arrival rule — IPV)", status: "required",
+          detail: "Saudi Arabia's Umrah 1447H (2026) requirements list your origin in its polio Table 3: at least one dose of IPV before travel, whatever your age or previous vaccination status. If IPV is not available, a certificate for at least one dose of a type-2-containing OPV (including novel OPV2) is accepted." });
+      } else {
+        out.push({ cert: "Polio (Saudi arrival rule — IPV)", status: "recommended",
+          detail: "Your origin is listed in Saudi Arabia's published polio tables (Umrah 1447H requirements, Table 3: at least one dose of IPV). Those tables formally govern Umrah travel, but Saudi border health checks travellers from polio-affected countries — carry the certificate. If IPV is not available, a certificate for at least one dose of a type-2-containing OPV (including novel OPV2) is accepted. The document recommends the dose be given at least 4 weeks before arrival." });
+      }
     } else if (polioAff && dest !== "saudi-arabia") {
       out.push({ cert: "Polio (destination check)", status: "recommended",
         detail: "Under WHO temporary recommendations, destination states are advised to require proof of polio vaccination from travellers from polio-affected countries, and some check at arrival. Carry your certificate even where this checker does not mark it required." });
     }
     if ((dest === "pakistan" || dest === "afghanistan") && !POLIO_ENDEMIC[origin]) {
-      var longStay = (trip === "work-long-stay" || trip === "student-long-stay" || trip === "work");
+      var longStay = (trip === "work-long-stay" || trip === "student-long-stay");
       out.push({ cert: "Polio (long-stay exit)", status: longStay ? "required" : "recommended",
         detail: "Under the WHO temporary recommendations (extended again on 13 November 2026 after the 46th Polio IHR Emergency Committee), residents and long-term visitors — anyone staying more than 4 weeks in Pakistan or Afghanistan — should receive a polio dose 4 weeks to 12 months before they LEAVE, recorded on an ICVP. Note it on arrival, not at the departure gate." });
     }
@@ -135,7 +173,28 @@
     }
 
     /* --- Transit --- */
-    if (trip === "transit-long") {
+    var hasTransitCountry = !!(transit && transit.country);
+    if (hasTransitCountry && YF_RISK[transit.country] &&
+        transit.country !== origin && transit.country !== dest) {
+      var yfAlreadyRequired = out.some(function (r) {
+        return r.status === "required" && r.cert.indexOf("Yellow fever") === 0;
+      });
+      if (!yfAlreadyRequired) {
+        if (YF_ALL[dest] || YF_FROM_RISK[dest]) {
+          if (TRANSIT_ANY_DURATION[dest]) {
+            out.push({ cert: "Yellow fever (ICVP) — transit rule", status: "required",
+              detail: "This destination requires a certificate from any traveller who has transited through a risk-country airport, whatever the transit length (WHO country list). Your transit airport is in a yellow-fever-risk country, so the rule applies to you even though your origin is safe. Valid for life, starting 10 days after vaccination." });
+          } else if (transit.hours === "long") {
+            out.push({ cert: "Yellow fever (ICVP) — transit rule", status: "required",
+              detail: "A transit over 12 hours in a risk country makes you an arrival from that country at this destination, and this destination requires a yellow fever certificate from risk-country arrivals. Valid for life, starting 10 days after vaccination." });
+          }
+        } else if (dest !== "uganda" && dest !== "brazil" && transit.hours === "long") {
+          out.push({ cert: "Yellow fever (ICVP) — transit rule", status: "recommended",
+            detail: "This destination has no yellow fever certificate rule of its own, but a transit over 12 hours in a risk country can make you an arrival from that country for onward checks — carry a certificate." });
+        }
+      }
+    }
+    if (trip === "transit-long" && !hasTransitCountry) {
       out.push({ cert: "Transit warning", status: "recommended",
         detail: "A transit over 12 hours in a yellow-fever-risk country can make you an “arrival from a risk country” at your final destination — its yellow fever rule then applies to you even if your origin is safe. If your transit airport is in a risk country, carry a certificate." });
     }
@@ -145,6 +204,56 @@
         detail: "No vaccine certificate is required for this route on the rules checked 5 December 2026. Routine vaccinations are still a health decision worth a doctor’s visit before any long trip." });
     }
     return out;
+  }
+
+  /* --- Dose-window checker: does a dose given on doseISO count for travel
+     on travelISO? Pure, date-only (UTC, whole days). Invalid input → null. --- */
+  function parseISODate(s) {
+    if (typeof s !== "string") return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var t = Date.UTC(y, mo - 1, d);
+    var dt = new Date(t);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return t;
+  }
+  function isoOf(t) { return new Date(t).toISOString().slice(0, 10); }
+  var DAY_MS = 86400000;
+
+  function doseWindow(certKey, doseISO, travelISO, opt) {
+    var dose = parseISODate(doseISO), travel = parseISODate(travelISO);
+    if (dose === null || travel === null) return null;
+    var days = Math.round((travel - dose) / DAY_MS);
+    if (certKey === "yellow-fever") {
+      if (days < 10) return { verdict: "too-early",
+        text: "Yellow fever: a certificate counts from 10 days after vaccination and never expires. This dose counts from " + isoOf(dose + 10 * DAY_MS) + " — too early for travel on " + travelISO + "." };
+      return { verdict: "counts",
+        text: "Yellow fever: a certificate counts from 10 days after vaccination and never expires. This dose counts for travel on " + travelISO + "." };
+    }
+    if (certKey === "polio-exit") {
+      var rule = "Polio exit window: a dose counts from 4 weeks to 12 months before departure.";
+      if (days < 28) return { verdict: "too-early", text: rule + " This dose was given " + days + " days before departure — too early." };
+      if (days > 365) return { verdict: "too-old", text: rule + " This dose was given " + days + " days before departure — too old." };
+      return { verdict: "counts", text: rule + " This dose counts for departure on " + travelISO + "." };
+    }
+    if (certKey === "polio-saudi") {
+      if (opt !== "ipv" && opt !== "opv") return null;
+      var win = opt === "ipv" ? 365 : 182;
+      var srule = "Saudi polio: at least one dose is required; Saudi Arabia recommends it be given at least 4 weeks before arrival and within the previous " + (opt === "ipv" ? "12 months (IPV)" : "6 months (OPV)") + " — the window is a Saudi recommendation, not the requirement.";
+      if (days >= 28 && days <= win) return { verdict: "counts", text: srule + " This dose sits inside that recommended window and counts." };
+      return { verdict: "counts-note", text: srule + " This dose is outside that recommended window, but the dose still counts — the window is a Saudi recommendation, not the requirement." };
+    }
+    if (certKey === "meningococcal") {
+      var menType = (opt === undefined || opt === null || opt === "") ? "unstated" : opt;
+      if (menType !== "conjugate" && menType !== "polysaccharide" && menType !== "unstated") return null;
+      var limit = menType === "conjugate" ? 1825 : 1095;
+      var mrule = "Meningococcal ACYW: the dose must be given at least 10 days before arrival; a conjugate certificate is valid 5 years, polysaccharide (or unstated type) 3 years.";
+      if (days < 10) return { verdict: "too-early", text: mrule + " This dose was given " + days + " days before travel — too early." };
+      if (days > limit) return { verdict: "too-old", text: mrule + " This dose was given " + days + " days before travel — past its " + (menType === "conjugate" ? "5-year" : "3-year") + " validity." };
+      return { verdict: "counts", text: mrule + " This dose counts for travel on " + travelISO + "." };
+    }
+    return null;
   }
 
   var TAG = { required: ["Required", "v-banned"], recommended: ["Recommended / carry it", "v-declare"], none: ["Not required", "v-allowed"] };
@@ -187,14 +296,16 @@
 
   /* Plain-text checklist for a saved route — steps and facts come only from check(). */
   function buildChecklist(saved) {
-    var rows = check(saved.origin, saved.dest, saved.trip);
+    var rows = check(saved.origin, saved.dest, saved.trip, transitArg(saved));
     var ticks = saved.ticks || {};
     var done = rows.filter(function (r) { return !!ticks[r.cert]; }).length;
     var lines = ["CertRoute — My route checklist",
-      "Route: " + label(ORIGINS, saved.origin) + " to " + label(DESTS, saved.dest) + " — " + label(TRIPS, saved.trip),
+      "Route: " + label(ORIGINS, saved.origin) + " to " + label(DESTS, saved.dest) + " — " + label(TRIPS, saved.trip)];
+    var tl = transitLine(saved); if (tl) lines.push(tl);
+    lines.push(
       "Progress: " + done + " of " + rows.length + " steps ticked",
       "Rules checked 5 December 2026 against WHO, Saudi MoH and national sources.",
-      ""];
+      "");
     rows.forEach(function (r) {
       lines.push((ticks[r.cert] ? "[x] " : "[ ] ") + r.cert + " — " + TAG[r.status][0]);
       lines.push("    " + r.detail);
@@ -207,15 +318,17 @@
   /* --- Certificate wallet: many travellers, each with their own route + ticks.
      Pure helpers (no DOM) so tests can exercise them headlessly. --- */
   function buildWalletChecklist(trav) {
-    var rows = check(trav.origin, trav.dest, trav.trip);
+    var rows = check(trav.origin, trav.dest, trav.trip, transitArg(trav));
     var ticks = trav.ticks || {};
     var done = rows.filter(function (r) { return !!ticks[r.cert]; }).length;
     var lines = ["CertRoute — Certificate wallet checklist",
       "Traveller: " + (trav.name || "Traveller"),
-      "Route: " + label(ORIGINS, trav.origin) + " to " + label(DESTS, trav.dest) + " — " + label(TRIPS, trav.trip),
+      "Route: " + label(ORIGINS, trav.origin) + " to " + label(DESTS, trav.dest) + " — " + label(TRIPS, trav.trip)];
+    var tl = transitLine(trav); if (tl) lines.push(tl);
+    lines.push(
       "Progress: " + done + " of " + rows.length + " steps ticked",
       "Rules checked 5 December 2026 against WHO, Saudi MoH and national sources.",
-      ""];
+      "");
     rows.forEach(function (r) {
       lines.push((ticks[r.cert] ? "[x] " : "[ ] ") + r.cert + " — " + TAG[r.status][0]);
       lines.push("    " + r.detail);
@@ -233,9 +346,12 @@
     var okD = DESTS.some(function (x) { return x[0] === t.dest; });
     var okT = TRIPS.some(function (x) { return x[0] === t.trip; });
     if (!okO || !okD || !okT) return null;
-    return { id: String(t.id || ""), name: String(t.name || "Traveller").slice(0, 60),
+    var out = { id: String(t.id || ""), name: String(t.name || "Traveller").slice(0, 60),
              origin: t.origin, dest: t.dest, trip: t.trip,
              ticks: (t.ticks && typeof t.ticks === "object") ? t.ticks : {} };
+    if (t.transit && TRANSIT_COUNTRIES.some(function (x) { return x[0] === t.transit; })) out.transit = t.transit;
+    if (t.thours === "short" || t.thours === "long") out.thours = t.thours;
+    return out;
   }
 
   function sanitizeWallet(w) {
@@ -250,20 +366,27 @@
 
   /* Add a traveller, or update the route of the traveller with the same name
      (case-insensitive). Ticks survive only when the route is unchanged. */
-  function upsertTraveller(wallet, name, origin, dest, trip) {
+  function upsertTraveller(wallet, name, origin, dest, trip, transit, thours) {
     var w = sanitizeWallet(wallet);
     var clean = String(name || "").trim().slice(0, 60);
     if (!clean) clean = "Traveller " + (w.travellers.length + 1);
+    var nTransit = (transit && TRANSIT_COUNTRIES.some(function (x) { return x[0] === transit; })) ? transit : null;
+    var nThours = (thours === "short" || thours === "long") ? thours : null;
+    if (!nTransit) nThours = null;
     var found = null;
     w.travellers.forEach(function (t) { if (t.name.toLowerCase() === clean.toLowerCase()) found = t; });
     if (found) {
-      var same = found.origin === origin && found.dest === dest && found.trip === trip;
+      var same = found.origin === origin && found.dest === dest && found.trip === trip &&
+        (found.transit || null) === nTransit && (found.thours || null) === nThours;
       found.origin = origin; found.dest = dest; found.trip = trip;
+      if (nTransit) { found.transit = nTransit; found.thours = nThours; }
+      else { delete found.transit; delete found.thours; }
       if (!same) found.ticks = {};
       return { wallet: w, traveller: found };
     }
     var trav = { id: "t" + Date.now().toString(36) + "-" + w.travellers.length,
                  name: clean, origin: origin, dest: dest, trip: trip, ticks: {} };
+    if (nTransit) { trav.transit = nTransit; trav.thours = nThours; }
     w.travellers.push(trav);
     return { wallet: w, traveller: trav };
   }
@@ -282,7 +405,8 @@
     return w;
   }
 
-  var api = { ORIGINS: ORIGINS, DESTS: DESTS, TRIPS: TRIPS, check: check, label: label,
+  var api = { ORIGINS: ORIGINS, DESTS: DESTS, TRIPS: TRIPS, TRANSIT_COUNTRIES: TRANSIT_COUNTRIES,
+    TRANSIT_ANY_DURATION: TRANSIT_ANY_DURATION, doseWindow: doseWindow, check: check, label: label,
     buildChecklist: buildChecklist, DEFAULT_TRIP: DEFAULT_TRIP,
     verdictClass: verdictClass, verdictLabel: verdictLabel, matrixCells: matrixCells,
     totalCombos: totalCombos, buildWalletChecklist: buildWalletChecklist,
@@ -292,12 +416,19 @@
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   if (typeof window !== "undefined") { window.CertRoute = api; }
 
+  function currentTransit() {
+    var trEl = document.getElementById("cr-transit");
+    if (!trEl || !trEl.value) return undefined;
+    var hEl = document.getElementById("cr-thours");
+    return { country: trEl.value, hours: hEl ? hEl.value : undefined };
+  }
+
   function render() {
     var o = document.getElementById("cr-origin").value;
     var d = document.getElementById("cr-dest").value;
     var t = document.getElementById("cr-trip").value;
     var out = document.getElementById("cr-result");
-    var rows = check(o, d, t).map(function (r) {
+    var rows = check(o, d, t, currentTransit()).map(function (r) {
       var L = TAG[r.status];
       return '<div class="verdict ' + L[1] + '"><span class="v-tag">' + L[0] + '</span><h3>' + r.cert + "</h3><p>" + r.detail + "</p></div>";
     }).join("");
@@ -341,7 +472,7 @@
       return;
     }
     box.innerHTML = wallet.travellers.map(function (trav) {
-      var rows = check(trav.origin, trav.dest, trav.trip);
+      var rows = check(trav.origin, trav.dest, trav.trip, transitArg(trav));
       var done = rows.filter(function (r) { return !!trav.ticks[r.cert]; }).length;
       var pct = rows.length ? Math.round((done / rows.length) * 100) : 0;
       var steps = rows.map(function (r, i) {
@@ -367,10 +498,15 @@
         var trav = null;
         w.travellers.forEach(function (t) { if (t.id === cb.getAttribute("data-tid")) trav = t; });
         if (!trav) return;
-        var r = check(trav.origin, trav.dest, trav.trip)[Number(cb.getAttribute("data-idx"))];
+        var idx = Number(cb.getAttribute("data-idx"));
+        var r = check(trav.origin, trav.dest, trav.trip, transitArg(trav))[idx];
         if (!r) return;
         storeWallet(setTravellerTick(w, trav.id, r.cert, cb.checked));
         renderMyRoute();
+        /* The re-render rebuilds the wallet DOM — restore focus to the same
+           tick so keyboard and screen-reader users do not lose their place. */
+        var again = document.querySelector('.mr-tick[data-tid="' + trav.id + '"][data-idx="' + idx + '"]');
+        if (again) again.focus();
       });
     });
     box.querySelectorAll(".wal-download").forEach(function (dl) {
@@ -404,8 +540,18 @@
   document.addEventListener("DOMContentLoaded", function () {
     var so = document.getElementById("cr-origin"), sd = document.getElementById("cr-dest"), st = document.getElementById("cr-trip");
     if (!so) return;
+    var stransit = document.getElementById("cr-transit"), sthours = document.getElementById("cr-thours");
     function fill(sel, list) { list.forEach(function (x) { var o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; sel.appendChild(o); }); }
     fill(so, ORIGINS); fill(sd, DESTS); fill(st, TRIPS);
+    if (stransit) {
+      var emptyOpt = document.createElement("option");
+      emptyOpt.value = ""; emptyOpt.textContent = "No transit / direct";
+      stransit.appendChild(emptyOpt);
+      fill(stransit, TRANSIT_COUNTRIES);
+    }
+    if (sthours && !sthours.options.length) {
+      fill(sthours, [["short", "Under 12 hours"], ["long", "Over 12 hours"]]);
+    }
     /* Matrix cells link here pre-filled: /?origin=…&dest=…&trip=… — the
        verdict below is recomputed by check() via render(), never carried in. */
     try {
@@ -417,14 +563,18 @@
       applyParam(so, ORIGINS, params.get("origin"));
       applyParam(sd, DESTS, params.get("dest"));
       applyParam(st, TRIPS, params.get("trip"));
+      if (stransit) applyParam(stransit, TRANSIT_COUNTRIES, params.get("transit"));
+      if (sthours) applyParam(sthours, [["short", "Under 12 hours"], ["long", "Over 12 hours"]], params.get("thours"));
     } catch (e) {}
-    [so, sd, st].forEach(function (s) { s.addEventListener("change", render); });
+    [so, sd, st].concat([stransit, sthours].filter(Boolean)).forEach(function (s) { s.addEventListener("change", render); });
     render();
     renderMyRoute();
     var saveBtn = document.getElementById("cr-save");
     if (saveBtn) saveBtn.addEventListener("click", function () {
       var nameEl = document.getElementById("cr-name");
-      var res = upsertTraveller(loadWallet(), nameEl ? nameEl.value : "", so.value, sd.value, st.value);
+      var trVal = stransit && stransit.value ? stransit.value : null;
+      var res = upsertTraveller(loadWallet(), nameEl ? nameEl.value : "", so.value, sd.value, st.value,
+        trVal, trVal && sthours ? sthours.value : null);
       storeWallet(res.wallet);
       renderMyRoute();
       var note = document.getElementById("cr-save-note");

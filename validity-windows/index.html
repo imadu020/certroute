@@ -46,7 +46,7 @@ gtag('config', 'G-D4XEZLD08K');
 <main>
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 
-<section class="hero"><p class="eyebrow">CertRoute guide</p><h1>Validity windows: <span>a certificate is a date range</span></h1>
+<section class="hero" data-reveal><p class="eyebrow">CertRoute guide</p><h1>Validity windows: <span>a certificate is a date range</span></h1>
 <p class="lede">Most certificate failures are not missing vaccines — they are right vaccines on wrong dates. Every window in this guide, on one page.</p></section>
 <section>
 <table>
@@ -59,6 +59,78 @@ gtag('config', 'G-D4XEZLD08K');
 <tr><td>COVID-19 proof — Umrah, listed groups only</td><td>Before arrival</td><td>Updated 2025–2026 dose · primary series 2021–2024 · or lab-confirmed recovery in 2025</td></tr>
 <tr><td>Meningococcal ACYW — polysaccharide</td><td>10 days before arrival</td><td>3 years (also the default if the type is unstated)</td></tr>
 </table>
+<h2>Check your own dates</h2>
+<p>Pick the certificate, enter the date on the certificate and the date you travel, and this checks the pair against the windows above.</p>
+<div class="tool-grid">
+  <label>Certificate
+    <select id="dw-cert">
+      <option value="yellow-fever">Yellow fever</option>
+      <option value="polio-exit">Polio — Pakistan/Afghanistan exit</option>
+      <option value="polio-saudi">Polio — Saudi arrival</option>
+      <option value="meningococcal">Meningococcal ACYW</option>
+    </select>
+  </label>
+  <label id="dw-opt-wrap">Vaccine type
+    <select id="dw-opt"></select>
+  </label>
+  <label>Vaccination date
+    <input type="date" id="dw-dose">
+  </label>
+  <label>Travel / arrival date
+    <input type="date" id="dw-travel">
+  </label>
+</div>
+<p><button type="button" class="btn" id="dw-go">Check my dates</button></p>
+<div id="dw-result" aria-live="polite"></div>
+<p class="small">Counted in whole days from the dates you enter, using the windows on this page. The Saudi polio window is a recommendation in the MoH document; the others are requirements.</p>
+<script src="/assets/js/tool.js"></script>
+<script>
+(function () {
+  var OPTS = {
+    "meningococcal": [["conjugate", "Conjugate (ACYW / ACYWX)"], ["polysaccharide", "Polysaccharide"], ["unstated", "Type not stated on certificate"]],
+    "polio-saudi": [["ipv", "IPV"], ["opv", "OPV / bOPV"]]
+  };
+  var cert = document.getElementById("dw-cert");
+  var wrap = document.getElementById("dw-opt-wrap");
+  var opt = document.getElementById("dw-opt");
+  function rebuild() {
+    var list = OPTS[cert.value] || null;
+    opt.innerHTML = "";
+    if (list) {
+      wrap.style.display = "";
+      list.forEach(function (pair) {
+        var o = document.createElement("option");
+        o.value = pair[0];
+        o.textContent = pair[1];
+        opt.appendChild(o);
+      });
+    } else {
+      wrap.style.display = "none";
+    }
+  }
+  cert.addEventListener("change", rebuild);
+  rebuild();
+  document.getElementById("dw-go").addEventListener("click", function () {
+    var out = document.getElementById("dw-result");
+    var dose = document.getElementById("dw-dose").value;
+    var travel = document.getElementById("dw-travel").value;
+    var fn = (window.CertRoute && window.CertRoute.doseWindow) || null;
+    var res = fn ? fn(cert.value, dose, travel, opt.value) : null;
+    if (!res) {
+      out.innerHTML = '<div class="verdict"><p>Enter both dates first.</p></div>';
+      return;
+    }
+    var status = (typeof res === "object") ? (res.status || res.kind || res.verdict || "") : "";
+    var text = (typeof res === "object") ? (res.text || res.message || "") : String(res);
+    var cls = (status === "too-early" || status === "too-old") ? "v-banned" : "v-allowed";
+    out.innerHTML = "";
+    var d = document.createElement("div");
+    d.className = "verdict " + cls;
+    d.textContent = text;
+    out.appendChild(d);
+  });
+})();
+</script>
 <h2>Reading your own booklet</h2>
 <ul>
 <li>The date that matters is the <strong>vaccination date</strong>, not the certificate issue date.</li>
@@ -73,14 +145,15 @@ gtag('config', 'G-D4XEZLD08K');
 <section class="sisters wrap">
   <p class="eyebrow">Related</p>
   <h2>Related sites</h2>
-  <div class="sister-grid"><a class="sister-card" style="--sc:#0066FF" href="https://arrival-atlas.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>Arrival Atlas</strong><span>Digital arrival forms for every country, with your personal filing window</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#FFD500" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>Every electronic travel authorisation (ETIAS, ETA, ESTA) checked for your trip</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#00695C" href="https://travel-rules-wire.pages.dev"><span class="sister-mark">T</span><span class="sister-body"><strong>Travel Rules Wire</strong><span>Travel rule changes, logged and dated as they happen</span></span><span class="sister-go">Open →</span></a></div>
+  <div class="sister-grid"><a class="sister-card" data-reveal style="--sc:#0066FF" href="https://arrival-atlas.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>Arrival Atlas</strong><span>Digital arrival forms for every country, with your personal filing window</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#FFD500" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>Every electronic travel authorisation (ETIAS, ETA, ESTA) checked for your trip</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#00695C" href="https://travel-rules-wire.pages.dev"><span class="sister-mark">T</span><span class="sister-body"><strong>Travel Rules Wire</strong><span>Travel rule changes, logged and dated as they happen</span></span><span class="sister-go">Open →</span></a></div>
 </section>
 
 <footer class="site-foot">
-  <p><strong>CertRoute</strong> — the right certificates for the route you are actually flying. Rules checked 5 December 2026.</p>
+  <p><strong>CertRoute</strong> — the right certificates for the route you are actually flying. Rules checked 8 December 2026.</p>
   <p class="small">CertRoute gives general information from official health and border sources, checked on the date shown. It is not medical or legal advice. Vaccination decisions belong with your doctor; entry decisions belong to the border authority.</p>
   <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/a59e08d38a721b832cd599c4eac21231" target="_blank" rel="sponsored noopener">Sponsored</a></p>
 </footer>
 <script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/motion.js" defer></script>
 </body>
 </html>

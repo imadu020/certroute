@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """CertRoute — which vaccine certificates does your route need?
-Static build, fleet pattern. Colour #C62828. Checked 5 December 2026.
+Static build, fleet pattern. Colour #C62828. Checked 8 December 2026.
 Facts from WHO/IHR, Saudi MoH pilgrim requirements, Pakistan NIMS/NADRA
 notices and destination health ministries."""
 import json, os, re
 
 BASE = "https://certroute.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHECKED = "5 December 2026"
+CHECKED = "8 December 2026"
 DISCLAIMER = ("CertRoute gives general information from official health and border sources, "
               "checked on the date shown. It is not medical or legal advice. Vaccination decisions "
               "belong with your doctor; entry decisions belong to the border authority.")
@@ -183,6 +183,7 @@ def foot():
   <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/a59e08d38a721b832cd599c4eac21231" target="_blank" rel="sponsored noopener">Sponsored</a></p>
 </footer>
 <script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/motion.js" defer></script>
 </body>
 </html>
 """
@@ -223,7 +224,14 @@ TOOL_HTML = """<section class="tool" id="checker">
     <label>Trip type
       <select id="cr-trip"></select>
     </label>
+    <label>Transit country, if any
+      <select id="cr-transit"></select>
+    </label>
+    <label>Longest layover there
+      <select id="cr-thours"><option value="short">Under 12 hours</option><option value="long">Over 12 hours</option></select>
+    </label>
   </div>
+  <p class="small">Flying direct? Leave the transit country empty.</p>
   <div id="cr-result" aria-live="polite"></div>
   <div class="tool-grid">
     <label>Traveller name (for the certificate wallet)
@@ -238,7 +246,7 @@ TOOL_HTML = """<section class="tool" id="checker">
 
 FAQ_LD = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":['
  '{"@type":"Question","name":"How long is a yellow fever certificate valid?","acceptedAnswer":{"@type":"Answer","text":"For life. Since the IHR amendment in force from 11 July 2016, the ICVP is valid for the life of the person vaccinated, starting 10 days after vaccination. Old certificates printed with a 10-year expiry are valid for life too."}},'
- '{"@type":"Question","name":"What polio certificate do I need to leave Pakistan?","acceptedAnswer":{"@type":"Answer","text":"A polio dose given 4 weeks to 12 months before departure, recorded on the NADRA-integrated certificate issued through NIMS for Rs 100. Pakistani airports have enforced the integrated certificate since 14 September 2026."}},'
+ '{"@type":"Question","name":"What polio certificate do I need to leave Pakistan?","acceptedAnswer":{"@type":"Answer","text":"A polio dose given 4 weeks to 12 months before departure, recorded on the NADRA-integrated certificate issued through NIMS for Rs 100. Since 14 September 2026 that integrated certificate has been mandatory for Hajj and Umrah pilgrims, starting at Karachi and extending to Peshawar, Islamabad and Lahore, and enforcement is expanding to other departures."}},'
  '{"@type":"Question","name":"Which vaccines does Saudi Arabia require for Umrah?","acceptedAnswer":{"@type":"Answer","text":"Meningococcal ACYW for every pilgrim, at least 10 days before arrival: conjugate (ACYW or pentavalent ACYWX) valid 5 years, polysaccharide valid 3 years. Pilgrims from listed polio countries also need a polio dose, and COVID-19 proof is required only for listed groups such as travellers over 65, pregnant women and people with specified chronic conditions (Saudi MoH Umrah 1447H, 2026)."}},'
  '{"@type":"Question","name":"Does Uganda still require a yellow fever certificate?","acceptedAnswer":{"@type":"Answer","text":"No. Uganda dropped its yellow fever certificate requirement on 2 October 2026."}},'
  '{"@type":"Question","name":"Can a layover create a yellow fever certificate requirement?","acceptedAnswer":{"@type":"Answer","text":"Yes. Many destinations count a transit of more than 12 hours in a yellow-fever-risk country as arriving from that country, so their certificate rule applies even if your origin is safe."}},'
@@ -256,7 +264,7 @@ PAGES["index.html"] = page(
   <p class="eyebrow">Vaccine certificates · Route checker</p>
   <h1>The right certificates <span>for your route.</span></h1>
   <p class="lede">A yellow fever certificate is not “for Africa” and a polio certificate is not “for Pakistanis” — each belongs to a specific route, with a specific validity window. One wrong date and the paper is worthless at the desk. Check your exact route.</p>
-  <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 12 route guides below, against rules checked 5 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device — one per traveller in the certificate wallet. Prefer to browse? <a href="/matrix/">The full route matrix</a> shows every origin × destination verdict in one grid.</p>
+  <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 12 route guides below, against rules checked 8 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device — one per traveller in the certificate wallet. Prefer to browse? <a href="/matrix/">The full route matrix</a> shows every origin × destination verdict in one grid.</p>
   <div class="proof-row">
     <div class="stat"><span class="stat-n">16</span><span class="stat-l">origin options</span></div>
     <div class="stat"><span class="stat-n">19</span><span class="stat-l">destinations</span></div>
@@ -287,7 +295,7 @@ PAGES["index.html"] = page(
   <h2>The three certificates that decide boarding</h2>
   <div class="cards">
     <div class="card"><h3>Yellow fever</h3><p>Required by risk-country arrivals in most of Africa — and Uganda dropped its requirement in October 2026. <a href="/yellow-fever-matrix/">The matrix →</a></p></div>
-    <div class="card"><h3>Polio — leaving Pakistan</h3><p>A dose 4 weeks–12 months before departure, on the NADRA-integrated certificate enforced at airports since September 2026. <a href="/polio-leaving-pakistan/">Pakistan rules →</a></p></div>
+    <div class="card"><h3>Polio — leaving Pakistan</h3><p>A dose 4 weeks–12 months before departure, on the NADRA-integrated certificate (Rs 100 via NIMS). Since 14 September 2026 it has been mandatory for Hajj and Umrah pilgrims — Karachi first, then Peshawar, Islamabad and Lahore — and enforcement is expanding. <a href="/polio-leaving-pakistan/">Pakistan rules →</a></p></div>
     <div class="card"><h3>Umrah & Hajj</h3><p>Meningococcal ACYW for every pilgrim, polio for affected-country travellers, both with strict windows. <a href="/umrah-hajj-certificates/">Pilgrim certificates →</a></p></div>
     <div class="card"><h3>The transit trap</h3><p>A 13-hour transit in the wrong airport can make you an “arrival from a risk country”. <a href="/transit-trap/">How it works →</a></p></div>
     <div class="card"><h3>Validity windows</h3><p>Yellow fever: life, from day 10. Polio: 4 weeks–12 months. Meningococcal: 3 or 5 years by type. <a href="/validity-windows/">All windows →</a></p></div>
@@ -298,7 +306,7 @@ PAGES["index.html"] = page(
   </div>
   <p class="eyebrow">Rule changes</p>
   <h2>Changed recently</h2>
-  <p>Uganda removed its yellow fever requirement on <strong>2 October 2026</strong>; Pakistan made the NADRA-integrated polio certificate the enforced standard at its airports from <strong>14 September 2026</strong>. Rules like these move quietly — the <a href="/country-change-log/">change log</a> tracks them, and every page here is dated.</p>
+  <p>Uganda removed its yellow fever requirement on <strong>2 October 2026</strong>; Since <strong>14 September 2026</strong> the NADRA-integrated polio certificate has been mandatory for Hajj and Umrah pilgrims — Karachi first, then Peshawar, Islamabad and Lahore — and enforcement is expanding to other departures. Rules like these move quietly — the <a href="/country-change-log/">change log</a> tracks them, and every page here is dated.</p>
   </div>
 </section>
 <section>
@@ -307,7 +315,7 @@ PAGES["index.html"] = page(
   <h3>How long is a yellow fever certificate valid?</h3>
   <p>For life — starting 10 days after vaccination. The IHR amendment in force from 11 July 2016 made every ICVP valid for the life of the person vaccinated, including old certificates printed with a 10-year expiry.</p>
   <h3>What polio certificate do I need to leave Pakistan?</h3>
-  <p>A dose given 4 weeks to 12 months before departure, on the NADRA-integrated certificate from NIMS (Rs 100), enforced at Pakistani airports since 14 September 2026. Print it — see <a href="/polio-leaving-pakistan/">the Pakistan page</a>.</p>
+  <p>A dose given 4 weeks to 12 months before departure, on the NADRA-integrated certificate (Rs 100 via NIMS). Since 14 September 2026 that integrated certificate has been mandatory for Hajj and Umrah pilgrims — Karachi first, then Peshawar, Islamabad and Lahore — and enforcement is expanding to other departures. Print it — see <a href="/polio-leaving-pakistan/">the Pakistan page</a>.</p>
   <h3>Which certificates does Saudi Arabia require for Umrah?</h3>
   <p>Meningococcal ACYW for every pilgrim (conjugate or pentavalent ACYWX: 5 years; polysaccharide: 3 years; at least 10 days before arrival), a polio dose for pilgrims from listed countries, and COVID-19 proof only for listed groups. Full tables on the <a href="/umrah-hajj-certificates/">Umrah &amp; Hajj page</a>.</p>
   <h3>Does Uganda still require a yellow fever certificate?</h3>
@@ -356,7 +364,7 @@ PAGES["matrix/index.html"] = page(
     "/matrix/", """
 <section class="hero"><h1>The route matrix: <span>every pair, one grid</span></h1>
 <p class="lede">The whole checker dataset, made visible. This grid covers <strong><span id="mx-n-origins">…</span> origins × <span id="mx-n-dests">…</span> destinations = <span id="mx-n-pairs">…</span> route pairs</strong>, and with all <span id="mx-n-trips">…</span> trip types the checker answers <strong><span id="mx-n-combos">…</span> verified combinations</strong>. Every cell is computed live from the same rules the checker itself uses — pick a cell and the checker opens pre-filled with that pair and recomputes the full verdict for you.</p>
-<p class="small">Honest limit: the grid shows the certificates in CertRoute’s rule set — your airline and the destination’s health authority have the final word. Rules checked 5 December 2026.</p></section>
+<p class="small">Honest limit: the grid shows the certificates in CertRoute’s rule set — your airline and the destination’s health authority have the final word. Rules checked 8 December 2026.</p></section>
 <section>
 <div class="matrix-filters">
   <label>Trip type
@@ -387,7 +395,7 @@ PAGES["matrix/index.html"] = page(
 
 PAGES["polio-leaving-pakistan/index.html"] = page(
     "Polio Certificate for Leaving Pakistan — The 4-Week to 12-Month Rule",
-    "Every traveller leaving Pakistan needs a polio dose 4 weeks to 12 months before departure, on the NADRA-integrated certificate (Rs 100 via NIMS), enforced at airports since 14 September 2026.",
+    "Every traveller leaving Pakistan needs a polio dose 4 weeks to 12 months before departure, on the NADRA-integrated certificate (Rs 100 via NIMS). Since 14 September 2026 it has been mandatory for Hajj and Umrah pilgrims, with enforcement expanding.",
     "/polio-leaving-pakistan/", """
 <section class="hero"><h1>Leaving Pakistan: <span>the polio dose is an exit rule</span></h1>
 <p class="lede">Pakistan is one of the last two polio-endemic countries, so the certificate is checked on the way OUT — at the Pakistani airport, before your destination ever sees you.</p></section>
@@ -396,7 +404,7 @@ PAGES["polio-leaving-pakistan/index.html"] = page(
 <ul>
 <li><strong>Who:</strong> all travellers departing Pakistan internationally, any destination.</li>
 <li><strong>What:</strong> one polio dose (OPV or IPV) given <strong>at least 4 weeks and at most 12 months</strong> before departure.</li>
-<li><strong>Proof:</strong> the NADRA-integrated vaccination certificate, issued through NIMS for a fee of <strong>Rs 100</strong>. Since <strong>14 September 2026</strong>, Pakistani airports enforce the integrated certificate — enforcement began at Karachi with an Umrah focus and has been expanding.</li>
+<li><strong>Proof:</strong> the NADRA-integrated vaccination certificate, issued through NIMS for a fee of <strong>Rs 100</strong>. Since <strong>14 September 2026</strong>, a Border Health Services directive has made that integrated certificate mandatory for Hajj and Umrah pilgrims — starting at Karachi and extending to Peshawar, Islamabad and Lahore; Karachi’s deadline was extended to 25 September 2026, with manual certificates valid until then — and enforcement is expanding to other departures. The exit-dose rule itself (4 weeks–12 months) applies to all departures under the WHO recommendations.</li>
 <li><strong>Carry the printout.</strong> App screens fail at counters; paper does not.</li>
 </ul>
 <h2>Where to get the dose</h2>
@@ -451,7 +459,7 @@ PAGES["umrah-hajj-certificates/index.html"] = page(
 <h2>COVID-19 — required only for listed groups</h2>
 <p>The 1447H requirements ask for proof of COVID-19 vaccination or immunity <strong>only</strong> from pilgrims who are over 65, pregnant, or living with a listed chronic condition (chronic heart, respiratory or kidney disease, hereditary blood disorders, immunodeficiency, cancer, chronic neurological disease). Accepted proof: one dose of an updated 2025–2026 vaccine, a completed primary series from 2021–2024, or laboratory-confirmed recovery during 2025. Pilgrims outside those groups are not asked for COVID-19 proof.</p>
 <h2>Hajj 2027 season — what is published so far</h2>
-<p>The Saudi MoH pilgrim document is re-issued by Hijri year. The current published edition is the Umrah 1447H (2026) document used throughout this page; no separate 1448H edition had been published on the Ministry’s site when this page was checked on 5 December 2026. Treat the 1447H windows as the working rule and re-check before a Hajj-season trip — when a new edition appears, this page and the <a href="/country-change-log/">change log</a> will record it.</p>
+<p>The Saudi MoH pilgrim document is re-issued by Hijri year. The current published edition is the Umrah 1447H (2026) document used throughout this page; no separate 1448H edition had been published on the Ministry’s site when this page was checked on 8 December 2026. Treat the 1447H windows as the working rule and re-check before a Hajj-season trip — when a new edition appears, this page and the <a href="/country-change-log/">change log</a> will record it.</p>
 <h2>Yellow fever — pilgrims from risk countries</h2>
 <p>Arrivals from yellow-fever-risk countries need the ICVP, valid from 10 days after vaccination, for life.</p>
 <h2>Recommended, not required</h2>
@@ -469,12 +477,12 @@ PAGES["saudi-arrival-checks-pakistanis/index.html"] = page(
 <h2>The two windows</h2>
 <table>
 <tr><th></th><th>Pakistan exit</th><th>Saudi arrival</th></tr>
-<tr><td>Dose timing</td><td>4 weeks – 12 months before departure</td><td>≥4 weeks before arrival; IPV ≤12 months or OPV ≤6 months</td></tr>
+<tr><td>Dose timing</td><td>4 weeks – 12 months before departure</td><td>At least one dose before travel; recommended ≥4 weeks before arrival, IPV within 12 months / OPV within 6 months</td></tr>
 <tr><td>Proof</td><td>NADRA-integrated certificate (NIMS, Rs 100)</td><td>Vaccination certificate / ICVP</td></tr>
 <tr><td>Checked by</td><td>Pakistani airport health & airline desks</td><td>Saudi border health control</td></tr>
 </table>
 <h2>The one-dose solution</h2>
-<p>A single <strong>IPV dose taken 4–8 weeks before departure</strong> sits comfortably inside both windows for most trips: old enough for the 4-week floor at both ends, young enough for both 12-month ceilings. OPV takers must watch Saudi’s tighter 6-month ceiling. Take the dose, take the NADRA certificate, print two copies, and put one in each bag.</p>
+<p>A single <strong>IPV dose taken 4–8 weeks before departure</strong> satisfies both for most trips: it meets Pakistan’s hard window — the 4-week floor and the 12-month ceiling are requirements — and it also lands inside Saudi Arabia’s recommended window, because the Saudi timing is a recommendation in the MoH document, not a second hard rule. OPV takers should watch Saudi’s tighter recommended 6-month window. Take the dose, take the NADRA certificate, print two copies, and put one in each bag.</p>
 <h2>Umrah on top</h2>
 <p>Pilgrims add the meningococcal ACYW rule (10+ days before arrival; 3- or 5-year validity by vaccine type) — full details on the <a href="/umrah-hajj-certificates/">Umrah & Hajj page</a>. Workers and visitors skip meningococcal but keep both polio checks.</p>
 <p><a href="/">Check another route →</a></p>
@@ -497,6 +505,78 @@ PAGES["validity-windows/index.html"] = page(
 <tr><td>COVID-19 proof — Umrah, listed groups only</td><td>Before arrival</td><td>Updated 2025–2026 dose · primary series 2021–2024 · or lab-confirmed recovery in 2025</td></tr>
 <tr><td>Meningococcal ACYW — polysaccharide</td><td>10 days before arrival</td><td>3 years (also the default if the type is unstated)</td></tr>
 </table>
+<h2>Check your own dates</h2>
+<p>Pick the certificate, enter the date on the certificate and the date you travel, and this checks the pair against the windows above.</p>
+<div class="tool-grid">
+  <label>Certificate
+    <select id="dw-cert">
+      <option value="yellow-fever">Yellow fever</option>
+      <option value="polio-exit">Polio — Pakistan/Afghanistan exit</option>
+      <option value="polio-saudi">Polio — Saudi arrival</option>
+      <option value="meningococcal">Meningococcal ACYW</option>
+    </select>
+  </label>
+  <label id="dw-opt-wrap">Vaccine type
+    <select id="dw-opt"></select>
+  </label>
+  <label>Vaccination date
+    <input type="date" id="dw-dose">
+  </label>
+  <label>Travel / arrival date
+    <input type="date" id="dw-travel">
+  </label>
+</div>
+<p><button type="button" class="btn" id="dw-go">Check my dates</button></p>
+<div id="dw-result" aria-live="polite"></div>
+<p class="small">Counted in whole days from the dates you enter, using the windows on this page. The Saudi polio window is a recommendation in the MoH document; the others are requirements.</p>
+<script src="/assets/js/tool.js"></script>
+<script>
+(function () {
+  var OPTS = {
+    "meningococcal": [["conjugate", "Conjugate (ACYW / ACYWX)"], ["polysaccharide", "Polysaccharide"], ["unstated", "Type not stated on certificate"]],
+    "polio-saudi": [["ipv", "IPV"], ["opv", "OPV / bOPV"]]
+  };
+  var cert = document.getElementById("dw-cert");
+  var wrap = document.getElementById("dw-opt-wrap");
+  var opt = document.getElementById("dw-opt");
+  function rebuild() {
+    var list = OPTS[cert.value] || null;
+    opt.innerHTML = "";
+    if (list) {
+      wrap.style.display = "";
+      list.forEach(function (pair) {
+        var o = document.createElement("option");
+        o.value = pair[0];
+        o.textContent = pair[1];
+        opt.appendChild(o);
+      });
+    } else {
+      wrap.style.display = "none";
+    }
+  }
+  cert.addEventListener("change", rebuild);
+  rebuild();
+  document.getElementById("dw-go").addEventListener("click", function () {
+    var out = document.getElementById("dw-result");
+    var dose = document.getElementById("dw-dose").value;
+    var travel = document.getElementById("dw-travel").value;
+    var fn = (window.CertRoute && window.CertRoute.doseWindow) || null;
+    var res = fn ? fn(cert.value, dose, travel, opt.value) : null;
+    if (!res) {
+      out.innerHTML = '<div class="verdict"><p>Enter both dates first.</p></div>';
+      return;
+    }
+    var status = (typeof res === "object") ? (res.status || res.kind || res.verdict || "") : "";
+    var text = (typeof res === "object") ? (res.text || res.message || "") : String(res);
+    var cls = (status === "too-early" || status === "too-old") ? "v-banned" : "v-allowed";
+    out.innerHTML = "";
+    var d = document.createElement("div");
+    d.className = "verdict " + cls;
+    d.textContent = text;
+    out.appendChild(d);
+  });
+})();
+</script>
 <h2>Reading your own booklet</h2>
 <ul>
 <li>The date that matters is the <strong>vaccination date</strong>, not the certificate issue date.</li>
@@ -524,7 +604,7 @@ PAGES["transit-trap/index.html"] = page(
 </ul>
 <h2>The defences</h2>
 <ol>
-<li>Check the transit airport against the risk list whenever a layover passes 12 hours — the route checker’s transit option does this.</li>
+<li>Tell the route checker your transit country and layover length — it applies the transit rules, including the destinations that count any transit, however short.</li>
 <li>If the trip matters and the layover is long, get vaccinated at least 10 days out and carry the ICVP: it is valid for life and ends the argument forever.</li>
 <li>Shorten the layover below 12 hours or reroute through a non-risk hub (Gulf hubs are the usual fix).</li>
 <li>Never rely on “I stayed airside” — most rules count time, not immigration stamps.</li>
@@ -534,7 +614,7 @@ PAGES["transit-trap/index.html"] = page(
 
 PAGES["country-change-log/index.html"] = page(
     "Certificate Rules Change Log — WHO Polio Extension Nov 2026, Saudi 1447H, Uganda 2026",
-    "The dated log of certificate-rule changes: WHO extends the polio emergency (Nov 2026), Saudi 1447H Umrah rules add ACYWX, Uganda drops yellow fever (Oct 2026), Pakistan enforces the NADRA polio certificate (Sep 2026).",
+    "Dated log of certificate-rule changes: WHO polio extension (Nov 2026), Saudi 1447H Umrah rules, Uganda drops yellow fever, Pakistan's NADRA certificate.",
     "/country-change-log/", """
 <section class="hero"><h1>The change log: <span>certificate rules move quietly</span></h1>
 <p class="lede">Nobody announces these changes to travellers. They surface as a refused boarding pass. This log records every change we verify, with its date.</p></section>
@@ -542,9 +622,9 @@ PAGES["country-change-log/index.html"] = page(
 <table>
 <tr><th>Date</th><th>Change</th></tr>
 <tr><td>13 Nov 2026</td><td><strong>WHO</strong> publishes the statement of the 46th Polio IHR Emergency Committee (meeting 30 Sep 2026): polio remains a Public Health Emergency of International Concern and the temporary recommendations — including the 4-week-to-12-month exit dose for Pakistan and Afghanistan — are extended for a further three months.</td></tr>
-<tr><td>2026 (1447H edition)</td><td><strong>Saudi Arabia (MoH)</strong> Umrah health requirements for 1447H: the pentavalent meningococcal ACYWX conjugate is accepted alongside ACYW (5-year validity); polio is set out in two tables — bOPV/IPV for Afghanistan, Pakistan, Mozambique, DR Congo and Guinea, IPV for a 22-country Table 3 list; COVID-19 proof is required only for listed groups (over 65, pregnant, specified chronic conditions).</td></tr>
+<tr><td>2026 (1447H edition)</td><td><strong>Saudi Arabia (MoH)</strong> Umrah health requirements for 1447H: the pentavalent meningococcal ACYWX conjugate is accepted alongside ACYW (5-year validity); polio is set out in two tables — bOPV/IPV for Afghanistan, Pakistan, Mozambique, DR Congo and Guinea, IPV for a 23-country Table 3 list; COVID-19 proof is required only for listed groups (over 65, pregnant, specified chronic conditions).</td></tr>
 <tr><td>2 Oct 2026</td><td><strong>Uganda</strong> drops its yellow fever certificate requirement for arriving travellers (NCIC notice).</td></tr>
-<tr><td>14 Sep 2026</td><td><strong>Pakistan</strong> begins enforcing the NADRA-integrated polio certificate at airports, starting with Karachi and Umrah traffic.</td></tr>
+<tr><td>14 Sep 2026</td><td><strong>Pakistan</strong> begins enforcing the NADRA-integrated polio certificate, starting with Karachi and Umrah traffic; Karachi’s deadline was extended to 25 September 2026, with manual certificates valid until then, and enforcement extended to Peshawar, Islamabad and Lahore.</td></tr>
 <tr><td>11 Jul 2016</td><td><strong>Worldwide (IHR amendment):</strong> yellow fever certificates become valid for the life of the traveller; all existing certificates are extended automatically.</td></tr>
 </table>
 <h2>How to use a change log</h2>
@@ -578,7 +658,7 @@ PAGES["icvp-booklet/index.html"] = page(
 
 PAGES["airlines-check-first/index.html"] = page(
     "Airlines Check Before the Border Does — Certificate Checks at Check-In",
-    "Your first certificate check is the airline desk, not the border: Pakistan's NADRA enforcement since September 2026, the October 2026 Umrah meningitis check, and a printable pre-flight checklist.",
+    "Your first certificate check is the airline desk, not the border: Pakistan's NADRA-integrated certificate checks since September 2026 and a printable pre-flight checklist.",
     "/airlines-check-first/", """
 <section class="hero"><h1>Airlines check <span>before the border does</span></h1>
 <p class="lede">Travellers picture a border officer asking for their certificates. In practice the first — and usually decisive — check happens at the airline check-in desk, before boarding. A refusal there ends the trip, whatever the destination would have decided.</p></section>
@@ -587,8 +667,8 @@ PAGES["airlines-check-first/index.html"] = page(
 <p>Carriers are fined and made to fly refused passengers back, so they verify travel documents — including the certificates a destination legally requires — before issuing a boarding pass. The WHO temporary recommendations make the same point from the other end: states infected with poliovirus should restrict, at the point of departure, the travel of any resident lacking documentation of appropriate polio vaccination, at every point of departure and by every means of transport.</p>
 <h2>What has actually happened in 2026</h2>
 <ul>
-<li><strong>Pakistan, from 14 September 2026:</strong> a Federal Airport Health Department directive, announced to passengers through PIA, made the NADRA-integrated vaccination certificate mandatory for international departures; passengers without NADRA vaccination proof are not permitted to board. Enforcement began with Umrah passengers at Karachi and has been expanding to other airports.</li>
-<li><strong>Umrah meningitis, from October 2026:</strong> airlines check the NADRA meningitis entry before boarding for Umrah pilgrims — the Saudi meningococcal rule is therefore enforced in Pakistan, before departure, not only on arrival in the Kingdom.</li>
+<li><strong>Pakistan, from 14 September 2026:</strong> a Border Health Services directive, announced to passengers through airlines (PIA), made the NADRA-integrated vaccination certificate mandatory for Hajj and Umrah pilgrims. Enforcement began at Karachi — whose deadline was extended to 25 September 2026, with manual certificates valid until then — and extended to Peshawar, Islamabad and Lahore, and is expanding to other departures.</li>
+<li><strong>Umrah meningitis:</strong> the September 2026 Border Health Services directive covered the pilgrim vaccines, including the meningococcal entry on the NADRA-integrated certificate, and was announced to passengers through airlines (PIA) — so the Saudi meningococcal rule can be checked in Pakistan, before departure, not only on arrival in the Kingdom.</li>
 <li><strong>Saudi Arabia’s instruction to origin countries:</strong> the MoH Umrah 1447H document directs health authorities in the pilgrim’s country of origin to ensure vaccination is inside its validity period and that the vaccine name and date are clearly written on the certificate — a paperwork standard set for the desk that checks it first.</li>
 </ul>
 <h2>The printable pre-flight checklist</h2>
@@ -614,7 +694,7 @@ PAGES["pakistan-to-uae-work/index.html"] = page(
 <h2>Required: the Pakistan polio exit rule</h2>
 <ul>
 <li>One polio dose (OPV or IPV) given <strong>4 weeks to 12 months before departure</strong> — it applies to every international departure from Pakistan, workers included, whatever the destination.</li>
-<li>Proof is the <strong>NADRA-integrated certificate</strong> from NIMS (fee Rs 100), enforced at Pakistani airports since 14 September 2026 and checked by the airline before boarding — see <a href="/airlines-check-first/">how airline checks work</a>.</li>
+<li>Proof is the <strong>NADRA-integrated certificate</strong> from NIMS (fee Rs 100), checked by the airline before boarding; since 14 September 2026 the integrated certificate has been mandatory for Hajj and Umrah pilgrims — Karachi first, then Peshawar, Islamabad and Lahore — and enforcement is expanding to other departures — see <a href="/airlines-check-first/">how airline checks work</a>.</li>
 <li>Full steps: <a href="/polio-leaving-pakistan/">Polio certificate for leaving Pakistan</a>.</li>
 </ul>
 <h2>Not required on this route</h2>
@@ -665,11 +745,11 @@ PAGES["about/index.html"] = page(
 
 PAGES["privacy/index.html"] = page(
     "Privacy — CertRoute",
-    "The route checker runs in your browser. No account, no health details uploaded — we neither need nor want them.",
+    "CertRoute privacy: the checker runs in your browser — no account, no health details uploaded. Google Analytics counts visits; Adsterra serves the ads.",
     "/privacy/", """
 <section class="hero"><h1>Privacy</h1></section>
 <section>
-<p>The route checker runs entirely in your browser: the route you pick never leaves your device. We do not ask for names, passport details or vaccination records, and there is no account to create. If you use the certificate wallet, the traveller labels, routes and tick-box progress you save are stored only in your own browser’s local storage on this device — they are never sent to us or anyone else, and you can remove any traveller at any time. We do not collect, sell or share personal information. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.</p>
+<p>The route checker runs entirely in your browser: the route you pick never leaves your device. We do not ask for names, passport details or vaccination records, and there is no account to create. If you use the certificate wallet, the traveller labels, routes and tick-box progress you save are stored only in your own browser’s local storage on this device — they are never sent to us or anyone else, and you can remove any traveller at any time. We do not collect, sell or share personal information. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads. We use Google Analytics (GA4) to count visits and see which pages are used — aggregate statistics only; the routes you check and the wallet entries you save are not sent to it. Sponsored tab: the first checklist download in a visit may open a sponsor’s page in a new tab — the download itself always starts first and is never blocked by it.</p>
 </section>""")
 
 PAGES["404.html"] = head("Page not found — CertRoute", "That page is not here.", "/404.html", noindex=True) + """
@@ -694,6 +774,18 @@ def build():
             _block = f'<section><h2>Related pages</h2><ul class="notes">{_links}</ul></section>\n'
             html = html.replace('<div class="ad-slot" data-slot="page-bottom"></div>',
                                 _block + '<div class="ad-slot" data-slot="page-bottom"></div>', 1)
+        # Motion wiring (Phase 2, 8 Dec 2026): reveal-on-scroll markers for
+        # motion.js — transform/opacity only, fully off under reduced-motion.
+        for _old, _new in [
+            ('<div class="card">', '<div class="card" data-reveal>'),
+            ('<div class="route-panel">', '<div class="route-panel" data-reveal>'),
+            ('<section class="hero">', '<section class="hero" data-reveal>'),
+            ('<section class="band-tint">', '<section class="band-tint" data-reveal>'),
+            ('<section class="closing-band on-deep">', '<section class="closing-band on-deep" data-reveal>'),
+            ('<div class="fleet-group">', '<div class="fleet-group" data-reveal>'),
+            ('<a class="sister-card"', '<a class="sister-card" data-reveal'),
+        ]:
+            html = html.replace(_old, _new)
         path = os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

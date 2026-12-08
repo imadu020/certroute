@@ -240,6 +240,151 @@ async function domSuites() {
   }
 }
 
+/* ---------- Phase 2 rule-engine suites (appended) ---------- */
+function yfRequired(rows) { return rows.filter(r => r.cert.includes("Yellow fever") && r.status === "required"); }
+function addDays(iso, n) {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+ok("Phase 2: DR Congo -> India YF required (DRC now a risk origin)", () => {
+  assert.ok(yfRequired(check("dr-congo", "india", "tourism")).length >= 1);
+});
+ok("Phase 2: Guinea -> Kenya YF required (Guinea now a risk origin)", () => {
+  assert.ok(yfRequired(check("guinea", "kenya", "tourism")).length >= 1);
+});
+ok("Phase 2: Nigeria -> UAE YF required (UAE now requires from risk arrivals)", () => {
+  assert.ok(yfRequired(check("nigeria", "uae", "tourism")).length >= 1);
+});
+ok("Phase 2: UK -> UAE has no required YF row", () => {
+  assert.strictEqual(yfRequired(check("united-kingdom", "uae", "tourism")).length, 0);
+});
+ok("Phase 2: same-country route returns the single none row", () => {
+  const rows = check("india", "india", "tourism");
+  assert.strictEqual(rows.length, 1);
+  assert.strictEqual(rows[0].cert, "Same-country route");
+  assert.strictEqual(rows[0].status, "none");
+});
+ok("Phase 2: COVID-19 Umrah row status is required with the new cert name", () => {
+  const rows = check("pakistan", "saudi-arabia", "umrah-hajj");
+  const covid = rows.find(r => r.cert.includes("COVID-19"));
+  assert.ok(covid);
+  assert.strictEqual(covid.cert, "COVID-19 proof (Umrah — required for listed groups only)");
+  assert.strictEqual(covid.status, "required");
+});
+ok("Phase 2: Saudi polio — non-Umrah trip recommended, Umrah required", () => {
+  const t2tour = check("pakistan", "saudi-arabia", "tourism").find(r => r.cert === "Polio (Saudi arrival rule)");
+  assert.ok(t2tour); assert.strictEqual(t2tour.status, "recommended");
+  const t2um = check("pakistan", "saudi-arabia", "umrah-hajj").find(r => r.cert === "Polio (Saudi arrival rule)");
+  assert.ok(t2um); assert.strictEqual(t2um.status, "required");
+  const t3tour = check("nigeria", "saudi-arabia", "tourism").find(r => r.cert.includes("Polio (Saudi arrival rule"));
+  assert.ok(t3tour); assert.strictEqual(t3tour.status, "recommended");
+  const t3um = check("nigeria", "saudi-arabia", "umrah-hajj").find(r => r.cert.includes("Polio (Saudi arrival rule"));
+  assert.ok(t3um); assert.strictEqual(t3um.status, "required");
+});
+ok("Phase 2: 'work' trip to Pakistan is no longer long-stay required", () => {
+  const work = check("united-kingdom", "pakistan", "work").find(r => r.cert === "Polio (long-stay exit)");
+  assert.ok(work); assert.strictEqual(work.status, "recommended");
+  const longWork = check("united-kingdom", "pakistan", "work-long-stay").find(r => r.cert === "Polio (long-stay exit)");
+  assert.ok(longWork); assert.strictEqual(longWork.status, "required");
+  const longStudy = check("united-kingdom", "pakistan", "student-long-stay").find(r => r.cert === "Polio (long-stay exit)");
+  assert.ok(longStudy); assert.strictEqual(longStudy.status, "required");
+});
+ok("Phase 2: transit UK -> India via Ethiopia (short) YF required — any-duration destination", () => {
+  const rows = check("united-kingdom", "india", "tourism", { country: "ethiopia", hours: "short" });
+  assert.ok(rows.some(r => r.cert === "Yellow fever (ICVP) — transit rule" && r.status === "required"));
+});
+ok("Phase 2: transit UK -> South Africa via Ethiopia (short) has no required YF row", () => {
+  const rows = check("united-kingdom", "south-africa", "tourism", { country: "ethiopia", hours: "short" });
+  assert.strictEqual(yfRequired(rows).length, 0);
+});
+ok("Phase 2: transit UK -> South Africa via Ethiopia (long) YF required", () => {
+  const rows = check("united-kingdom", "south-africa", "tourism", { country: "ethiopia", hours: "long" });
+  assert.ok(rows.some(r => r.cert === "Yellow fever (ICVP) — transit rule" && r.status === "required"));
+});
+ok("Phase 2: no double required YF row when the origin is already a risk country", () => {
+  const rows = check("nigeria", "south-africa", "tourism", { country: "ethiopia", hours: "long" });
+  assert.strictEqual(yfRequired(rows).length, 1);
+});
+ok("Phase 2: non-risk transit country adds nothing extra", () => {
+  const withT = check("united-kingdom", "south-africa", "transit-long", { country: "uae", hours: "long" });
+  assert.ok(!withT.some(r => r.cert === "Transit warning" || r.cert.includes("transit rule")));
+  const noT = check("united-kingdom", "south-africa", "transit-long");
+  assert.ok(noT.some(r => r.cert === "Transit warning"), "generic warning kept when no transit country given");
+});
+ok("Phase 2: TRANSIT_COUNTRIES is the deduped union, ORIGINS order first", () => {
+  assert.ok(Array.isArray(api.TRANSIT_COUNTRIES));
+  const codes = api.TRANSIT_COUNTRIES.map(x => x[0]);
+  assert.strictEqual(new Set(codes).size, codes.length, "deduped");
+  assert.deepStrictEqual(codes.slice(0, ORIGINS.length), ORIGINS.map(x => x[0]));
+  for (const [code] of DESTS) assert.ok(codes.includes(code), "includes dest " + code);
+  assert.ok(api.TRANSIT_COUNTRIES.find(x => x[0] === "ethiopia")[1] === "Ethiopia");
+});
+ok("Phase 2: wallet checklist includes the Transit line when set (and sanitize keeps it)", () => {
+  let w = api.upsertTraveller(api.emptyWallet(), "Carol", "united-kingdom", "india", "tourism", "ethiopia", "short").wallet;
+  const trav = w.travellers[0];
+  assert.strictEqual(trav.transit, "ethiopia");
+  assert.strictEqual(trav.thours, "short");
+  const txt = api.buildWalletChecklist(trav);
+  const lines = txt.split("\n");
+  const routeIdx = lines.findIndex(l => l.startsWith("Route:"));
+  assert.ok(routeIdx >= 0);
+  assert.strictEqual(lines[routeIdx + 1], "Transit: Ethiopia (Under 12 hours)");
+  assert.ok(txt.includes("Yellow fever (ICVP) — transit rule"), "checklist rows use the transit-aware check()");
+  // sanitize round-trip preserves transit; a long transit reads Over
+  const w2 = api.sanitizeWallet(JSON.parse(JSON.stringify(w)));
+  assert.strictEqual(w2.travellers[0].transit, "ethiopia");
+  let w3 = api.upsertTraveller(api.emptyWallet(), "Dan", "united-kingdom", "south-africa", "tourism", "ethiopia", "long").wallet;
+  assert.ok(api.buildWalletChecklist(w3.travellers[0]).includes("Transit: Ethiopia (Over 12 hours)"));
+  // changing only the transit counts as a route change (ticks reset)
+  let w4 = api.upsertTraveller(w, "Carol", "united-kingdom", "india", "tourism", "ethiopia", "long").wallet;
+  assert.strictEqual(w4.travellers[0].thours, "long");
+  // invalid transit is dropped by sanitize
+  assert.strictEqual(api.sanitizeWallet({ travellers: [{ id: "x", name: "Eve", origin: "india", dest: "kenya", trip: "tourism", transit: "atlantis", thours: "short" }] }).travellers[0].transit, undefined);
+});
+ok("Phase 2: doseWindow yellow fever — day 9 too-early, day 10 counts, never expires", () => {
+  const dose = "2026-01-01";
+  const early = api.doseWindow("yellow-fever", dose, addDays(dose, 9));
+  assert.strictEqual(early.verdict, "too-early");
+  assert.ok(early.text.includes(addDays(dose, 10)), "too-early text names the counts-from date");
+  assert.strictEqual(api.doseWindow("yellow-fever", dose, addDays(dose, 10)).verdict, "counts");
+  assert.strictEqual(api.doseWindow("yellow-fever", dose, addDays(dose, 5000)).verdict, "counts");
+});
+ok("Phase 2: doseWindow polio-exit — 27d too-early, 28d counts, 365d counts, 366d too-old", () => {
+  const dose = "2026-01-01";
+  assert.strictEqual(api.doseWindow("polio-exit", dose, addDays(dose, 27)).verdict, "too-early");
+  assert.strictEqual(api.doseWindow("polio-exit", dose, addDays(dose, 28)).verdict, "counts");
+  assert.strictEqual(api.doseWindow("polio-exit", dose, addDays(dose, 365)).verdict, "counts");
+  assert.strictEqual(api.doseWindow("polio-exit", dose, addDays(dose, 366)).verdict, "too-old");
+  assert.ok(api.doseWindow("polio-exit", dose, addDays(dose, 28)).text.includes("Polio exit window: a dose counts from 4 weeks to 12 months before departure."));
+});
+ok("Phase 2: doseWindow meningococcal — conjugate and polysaccharide windows", () => {
+  const dose = "2026-01-01";
+  assert.strictEqual(api.doseWindow("meningococcal", dose, addDays(dose, 9), "conjugate").verdict, "too-early");
+  assert.strictEqual(api.doseWindow("meningococcal", dose, addDays(dose, 10), "conjugate").verdict, "counts");
+  assert.strictEqual(api.doseWindow("meningococcal", dose, addDays(dose, 1825), "conjugate").verdict, "counts");
+  assert.strictEqual(api.doseWindow("meningococcal", dose, addDays(dose, 1826), "conjugate").verdict, "too-old");
+  assert.strictEqual(api.doseWindow("meningococcal", dose, addDays(dose, 1095), "polysaccharide").verdict, "counts");
+  assert.strictEqual(api.doseWindow("meningococcal", dose, addDays(dose, 1096), "polysaccharide").verdict, "too-old");
+  assert.strictEqual(api.doseWindow("meningococcal", dose, addDays(dose, 1096), "unstated").verdict, "too-old");
+});
+ok("Phase 2: doseWindow polio-saudi — OPV 200d counts-note, IPV 200d counts", () => {
+  const dose = "2026-01-01";
+  const opv = api.doseWindow("polio-saudi", dose, addDays(dose, 200), "opv");
+  assert.strictEqual(opv.verdict, "counts-note");
+  assert.ok(opv.text.includes("the dose still counts"));
+  assert.strictEqual(api.doseWindow("polio-saudi", dose, addDays(dose, 200), "ipv").verdict, "counts");
+  assert.strictEqual(api.doseWindow("polio-saudi", dose, addDays(dose, 100), "opv").verdict, "counts");
+  assert.strictEqual(api.doseWindow("polio-saudi", dose, addDays(dose, 10), "ipv").verdict, "counts-note");
+});
+ok("Phase 2: doseWindow invalid input returns null", () => {
+  assert.strictEqual(api.doseWindow("yellow-fever", "not-a-date", "2026-01-01"), null);
+  assert.strictEqual(api.doseWindow("yellow-fever", "2026-01-01", ""), null);
+  assert.strictEqual(api.doseWindow("yellow-fever", "2026-02-30", "2026-03-01"), null);
+  assert.strictEqual(api.doseWindow("bogus", "2026-01-01", "2026-02-01"), null);
+  assert.strictEqual(api.doseWindow("polio-saudi", "2026-01-01", "2026-02-01", "bogus"), null);
+});
+
 domSuites().then(() => {
   console.log("\nWave C suites: " + passed + " checks passed");
 }).catch(e => { console.error("FAIL:", e); process.exit(1); });
