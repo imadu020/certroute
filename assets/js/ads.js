@@ -6,15 +6,12 @@
    Phase 2 (8 Dec 2026): style.css now carries per-slot CLS reserves and
    this loader fills visibility-aware — a slot that is not rendered (e.g.
    the leader on mobile) is left untouched, never filled or removed.
-   Note: one invoke key (090e59c…) is on file and is reused across units;
-   the per-unit placement IDs recorded 5 Dec 2026 are Native 32674601,
-   Smartlink 32674602, 300x250 32674603, 728x90 32674604 — distinct invoke
-   keys per placement were never collected and are still owed. */
+   Per-placement invoke keys wired 9 Dec 2026 (Adsterra harvest): Native 32674601 · Smartlink 32674602 · 300x250 32674603 · 728x90 32674604. */
 window.ADS_CONFIG = {
   slots: {
-    "page-top": "<script>atOptions={'key':'090e59c8944b1b31dd217abc69149322','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/090e59c8944b1b31dd217abc69149322/invoke.js\"></script>",
-    "in-content": "<script>atOptions={'key':'090e59c8944b1b31dd217abc69149322','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/090e59c8944b1b31dd217abc69149322/invoke.js\"></script>",
-    "page-bottom": "<script>atOptions={'key':'090e59c8944b1b31dd217abc69149322','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/090e59c8944b1b31dd217abc69149322/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/090e59c8944b1b31dd217abc69149322/invoke.js\"></script><div id=\"container-090e59c8944b1b31dd217abc69149322\"></div>"
+    "page-top": "<script>atOptions={'key':'ee0ddeab1f077ee479b464a5c1e7be73','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/ee0ddeab1f077ee479b464a5c1e7be73/invoke.js\"></script>",
+    "in-content": "<script>atOptions={'key':'4478d6e6bc58929c46ba1956ce8c2210','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/4478d6e6bc58929c46ba1956ce8c2210/invoke.js\"></script>",
+    "page-bottom": "<script>atOptions={'key':'4478d6e6bc58929c46ba1956ce8c2210','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://bauval.org/22/4478d6e6bc58929c46ba1956ce8c2210/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bauval.org/21/090e59c8944b1b31dd217abc69149322/invoke.js\"></script><div id=\"container-090e59c8944b1b31dd217abc69149322\"></div>"
   }
 };
 (function () {
