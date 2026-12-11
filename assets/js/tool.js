@@ -2,7 +2,7 @@
    Pure logic exported for headless tests; DOM wiring in the browser only.
    Rules from WHO/IHR sources, Saudi MoH pilgrim health requirements,
    Pakistan NIMS/NADRA notices and destination health ministries,
-   rules re-verified 8 December 2026; Saudi polio/meningococcal detail from the Saudi MoH Umrah 1447H (2026) document and the WHO 46th Polio IHR statement of 13 November 2026. */
+   rules re-verified 11 December 2026; Saudi polio/meningococcal detail from the Saudi MoH Umrah 1447H (2026) document and the WHO 46th Polio IHR statement of 13 November 2026. */
 (function () {
   "use strict";
 
@@ -201,7 +201,7 @@
 
     if (!out.length) {
       out.push({ cert: "No certificates", status: "none",
-        detail: "No vaccine certificate is required for this route on the rules checked 5 December 2026. Routine vaccinations are still a health decision worth a doctor’s visit before any long trip." });
+        detail: "No vaccine certificate is required for this route on the rules checked 11 December 2026. Routine vaccinations are still a health decision worth a doctor’s visit before any long trip." });
     }
     return out;
   }
@@ -256,6 +256,52 @@
     return null;
   }
 
+
+  /* --- Vaccination timeline planner: given a travel date, the exact dose
+     window for each certificate, derived from the same windows doseWindow()
+     enforces. todayISO is injected so tests are deterministic. --- */
+  function planTimeline(travelISO, todayISO) {
+    var travel = parseISODate(travelISO), today = parseISODate(todayISO);
+    if (travel === null || today === null) return null;
+    function row(key, cert, earliestDays, latestDays, note) {
+      var earliest = earliestDays === null ? null : isoOf(travel - earliestDays * DAY_MS);
+      var latest = isoOf(travel - latestDays * DAY_MS);
+      var status;
+      if (today > travel - latestDays * DAY_MS) status = "deadline-passed";
+      else if (earliestDays !== null && today < travel - earliestDays * DAY_MS) status = "opens-later";
+      else status = "window-open";
+      return { key: key, cert: cert, earliest: earliest, latest: latest, status: status, note: note };
+    }
+    return [
+      row("yellow-fever", "Yellow fever (ICVP)", null, 10,
+        "Valid for life from 10 days after vaccination. If you were vaccinated years ago, it still counts — no booster needed for the certificate."),
+      row("polio-exit", "Polio — Pakistan / Afghanistan exit", 365, 28,
+        "Dose must be 4 weeks to 12 months before departure, on the NADRA-integrated certificate (Pakistan). A childhood dose does not count."),
+      row("meningococcal-conjugate", "Meningococcal ACYW/ACWY conjugate (Umrah & Hajj)", 1825, 10,
+        "Conjugate (ACYW or pentavalent ACYWX) certificate valid 5 years; dose at least 10 days before arrival in Saudi Arabia."),
+      row("meningococcal-polysaccharide", "Meningococcal ACYW/ACWY polysaccharide (Umrah & Hajj)", 1095, 10,
+        "Polysaccharide certificate valid 3 years — and 3 years is also how Saudi Arabia reads a certificate that does not state the vaccine type."),
+      row("polio-saudi", "Polio — Saudi arrival (recommended window)", 365, 28,
+        "Saudi Arabia requires the dose for listed origins and recommends IPV within 12 months (OPV within 6 months), at least 4 weeks before arrival. The window is a recommendation, not the requirement.")
+    ];
+  }
+
+  var PLAN_STATUS = { "window-open": "Window open now", "opens-later": "Window opens later",
+    "deadline-passed": "New-dose deadline passed" };
+
+  function buildPlanText(travelISO, rows) {
+    var lines = ["CertRoute — Vaccination timeline plan",
+      "Travel / arrival date: " + travelISO,
+      "Rules checked 11 December 2026 against WHO, Saudi MoH and national sources.", ""];
+    rows.forEach(function (r) {
+      lines.push(r.cert + " — " + PLAN_STATUS[r.status]);
+      lines.push("    Dose window: " + (r.earliest ? r.earliest + " to " : "any time up to ") + r.latest);
+      lines.push("    " + r.note);
+    });
+    lines.push("", "Information, not medical or legal advice — your airline and the destination's health authority have the final word.");
+    return lines.join("\n");
+  }
+
   var TAG = { required: ["Required", "v-banned"], recommended: ["Recommended / carry it", "v-declare"], none: ["Not required", "v-allowed"] };
 
   /* The matrix grid's default trip type: the first trip type in the data. */
@@ -304,7 +350,7 @@
     var tl = transitLine(saved); if (tl) lines.push(tl);
     lines.push(
       "Progress: " + done + " of " + rows.length + " steps ticked",
-      "Rules checked 5 December 2026 against WHO, Saudi MoH and national sources.",
+      "Rules checked 11 December 2026 against WHO, Saudi MoH and national sources.",
       "");
     rows.forEach(function (r) {
       lines.push((ticks[r.cert] ? "[x] " : "[ ] ") + r.cert + " — " + TAG[r.status][0]);
@@ -327,7 +373,7 @@
     var tl = transitLine(trav); if (tl) lines.push(tl);
     lines.push(
       "Progress: " + done + " of " + rows.length + " steps ticked",
-      "Rules checked 5 December 2026 against WHO, Saudi MoH and national sources.",
+      "Rules checked 11 December 2026 against WHO, Saudi MoH and national sources.",
       "");
     rows.forEach(function (r) {
       lines.push((ticks[r.cert] ? "[x] " : "[ ] ") + r.cert + " — " + TAG[r.status][0]);
@@ -406,7 +452,7 @@
   }
 
   var api = { ORIGINS: ORIGINS, DESTS: DESTS, TRIPS: TRIPS, TRANSIT_COUNTRIES: TRANSIT_COUNTRIES,
-    TRANSIT_ANY_DURATION: TRANSIT_ANY_DURATION, doseWindow: doseWindow, check: check, label: label,
+    TRANSIT_ANY_DURATION: TRANSIT_ANY_DURATION, doseWindow: doseWindow, planTimeline: planTimeline, buildPlanText: buildPlanText, PLAN_STATUS: PLAN_STATUS, check: check, label: label,
     buildChecklist: buildChecklist, DEFAULT_TRIP: DEFAULT_TRIP,
     verdictClass: verdictClass, verdictLabel: verdictLabel, matrixCells: matrixCells,
     totalCombos: totalCombos, buildWalletChecklist: buildWalletChecklist,
@@ -432,7 +478,7 @@
       var L = TAG[r.status];
       return '<div class="verdict ' + L[1] + '"><span class="v-tag">' + L[0] + '</span><h3>' + r.cert + "</h3><p>" + r.detail + "</p></div>";
     }).join("");
-    out.innerHTML = rows + '<p class="small">Checked 5 December 2026 against WHO, Saudi MoH and national sources. Information, not medical or legal advice — your airline and the destination’s health authority have the final word.</p>';
+    out.innerHTML = rows + '<p class="small">Checked 11 December 2026 against WHO, Saudi MoH and national sources. Information, not medical or legal advice — your airline and the destination’s health authority have the final word.</p>';
   }
 
   /* --- Certificate wallet: multiple travellers, each with their own route +

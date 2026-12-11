@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When to Vaccinate Before Travel — Dose Deadline Planner</title>
+<meta name="description" content="Enter your travel date: exact earliest and latest dose dates for yellow fever, polio and meningococcal ACWY certificates, and whether each window is still open.">
+<link rel="canonical" href="https://certroute.pages.dev/vaccination-timeline-planner/">
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
+<meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-D4XEZLD08K"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-D4XEZLD08K');
+</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CertRoute">
+<meta property="og:title" content="When to Vaccinate Before Travel — Dose Deadline Planner">
+<meta property="og:description" content="Enter your travel date: exact earliest and latest dose dates for yellow fever, polio and meningococcal ACWY certificates, and whether each window is still open.">
+<meta property="og:url" content="https://certroute.pages.dev/vaccination-timeline-planner/">
+<meta property="og:image" content="https://certroute.pages.dev/assets/og.png">
+<meta property="og:image:alt" content="CertRoute — vaccine certificate route checker">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="When to Vaccinate Before Travel — Dose Deadline Planner">
+<meta name="twitter:description" content="Enter your travel date: exact earliest and latest dose dates for yellow fever, polio and meningococcal ACWY certificates, and whether each window is still open.">
+<meta name="twitter:image" content="https://certroute.pages.dev/assets/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="theme-color" content="#C62828">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"CertRoute","url":"https://certroute.pages.dev/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many days before Umrah should I take the meningitis vaccine?", "acceptedAnswer": {"@type": "Answer", "text": "At least 10 days before arrival in Saudi Arabia. A conjugate certificate is then valid 5 years, polysaccharide 3 years."}}, {"@type": "Question", "name": "How many days before a flight from Pakistan should I take polio drops?", "acceptedAnswer": {"@type": "Answer", "text": "Between 4 weeks and 12 months before departure, recorded on the NADRA-integrated certificate."}}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CertRoute vaccination timeline planner","applicationCategory":"HealthApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0"},"url":"https://certroute.pages.dev/vaccination-timeline-planner/"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "CertRoute", "item": "https://certroute.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "When to Vaccinate Before Travel", "item": "https://certroute.pages.dev/vaccination-timeline-planner/"}]}</script>
+</head>
+<body>
+<header class="site-head">
+  <a class="brand" href="/"><img class="brand-mark" src="/assets/logo.svg" alt="" width="38" height="38">Cert<span>Route</span></a>
+  <nav><a href="/">Route checker</a><a href="/yellow-fever-matrix/">Yellow fever</a><a href="/polio-leaving-pakistan/">Polio & Pakistan</a><a href="/umrah-hajj-certificates/">Umrah & Hajj</a><a href="/validity-windows/">Validity</a><a href="/vaccination-timeline-planner/">Timeline planner</a><a href="/about/">About</a></nav>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+
+<section class="hero" data-reveal><p class="eyebrow">CertRoute guide</p><h1>When should you vaccinate? <span>Count backwards from the flight</span></h1>
+<p class="lede">Every certificate is a date range. Pick your travel date and this planner works backwards to the exact window in which each dose must fall — and tells you honestly if a window has already closed.</p></section>
+<section>
+<div class="tool-grid">
+  <label>Travel / arrival date
+    <input type="date" id="tp-travel">
+  </label>
+</div>
+<fieldset class="tp-pick">
+  <legend>Certificates on your route</legend>
+  <label><input type="checkbox" class="tp-cert" value="yellow-fever" checked> Yellow fever</label>
+  <label><input type="checkbox" class="tp-cert" value="polio-exit" checked> Polio — leaving Pakistan / Afghanistan</label>
+  <label><input type="checkbox" class="tp-cert" value="meningococcal-conjugate" checked> Meningococcal conjugate (Umrah &amp; Hajj)</label>
+  <label><input type="checkbox" class="tp-cert" value="meningococcal-polysaccharide"> Meningococcal polysaccharide</label>
+  <label><input type="checkbox" class="tp-cert" value="polio-saudi"> Polio — Saudi arrival window</label>
+</fieldset>
+<p><button type="button" class="btn" id="tp-go">Plan my dates</button>
+<button type="button" class="btn btn-ghost" id="tp-download">Download plan (.txt)</button>
+<button type="button" class="btn btn-ghost" id="tp-print">Print plan</button></p>
+<div id="tp-result" aria-live="polite"></div>
+<p class="small">Counted in whole days from the date you enter, using the same windows as the <a href="/validity-windows/">validity page</a> and the route checker. “New-dose deadline passed” means a dose taken now would not count in time — an older dose inside its window still counts. Not sure which certificates your route needs? <a href="/">Run the route checker first →</a></p>
+<h2>The deadlines people miss</h2>
+<ul>
+<li><strong>Yellow fever / meningococcal:</strong> the 10-day floor. Vaccinating the week you fly produces a certificate that is not yet valid on arrival.</li>
+<li><strong>Polio leaving Pakistan:</strong> the 4-week floor <em>and</em> the 12-month ceiling — last year’s dose has quietly expired. Steps: <a href="/how-to-get-polio-certificate-pakistan/">how to get the certificate</a>.</li>
+<li><strong>Meningococcal type:</strong> conjugate buys 5 years, polysaccharide 3 — and an unstated type is read as 3. Check what your certificate actually says.</li>
+</ul>
+<h2>Timeline questions</h2>
+<h3>How many days before Umrah should I take the meningitis vaccine?</h3>
+<p>At least 10 days before arrival in Saudi Arabia — earlier is safer, because the certificate must also be recorded correctly. Four to six weeks before travel also lands a polio dose inside both the Pakistan-exit and Saudi windows.</p>
+<h3>How many days before a flight from Pakistan should I take polio drops?</h3>
+<p>Between 4 weeks and 12 months before departure. Closer than 4 weeks is too recent; older than 12 months has expired for travel.</p>
+</section>
+<script src="/assets/js/tool.js"></script>
+<script>
+(function () {
+  var travelEl = document.getElementById("tp-travel");
+  var out = document.getElementById("tp-result");
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  var def = new Date(); def.setDate(def.getDate() + 42);
+  travelEl.value = iso(def);
+  function selected() {
+    var keys = [];
+    document.querySelectorAll(".tp-cert").forEach(function (c) { if (c.checked) keys.push(c.value); });
+    return keys;
+  }
+  function rows() {
+    var all = window.CertRoute.planTimeline(travelEl.value, iso(new Date()));
+    if (!all) return null;
+    var keys = selected();
+    return all.filter(function (r) { return keys.indexOf(r.key) >= 0; });
+  }
+  function render() {
+    var rs = rows();
+    if (!rs || !rs.length) {
+      out.innerHTML = '<div class="verdict"><p>Pick a travel date and at least one certificate.</p></div>';
+      return;
+    }
+    out.innerHTML = rs.map(function (r) {
+      var cls = r.status === "deadline-passed" ? "v-banned" : (r.status === "opens-later" ? "v-declare" : "v-allowed");
+      var win = r.earliest ? (r.earliest + " to " + r.latest) : ("any time up to " + r.latest);
+      return '<div class="verdict ' + cls + '"><span class="v-tag">' + window.CertRoute.PLAN_STATUS[r.status] +
+        '</span><h3>' + r.cert + '</h3><p><strong>Dose window: ' + win + '</strong></p><p>' + r.note + '</p></div>';
+    }).join("");
+  }
+  document.getElementById("tp-go").addEventListener("click", render);
+  travelEl.addEventListener("change", render);
+  document.querySelectorAll(".tp-cert").forEach(function (c) { c.addEventListener("change", render); });
+  document.getElementById("tp-download").addEventListener("click", function () {
+    var rs = rows();
+    if (!rs || !rs.length) { render(); return; }
+    var blob = new Blob([window.CertRoute.buildPlanText(travelEl.value, rs)], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "certroute-vaccination-plan-" + travelEl.value + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  document.getElementById("tp-print").addEventListener("click", function () { window.print(); });
+  render();
+})();
+</script><section><h2>Related pages</h2><ul class="notes"><li><a href="/how-to-get-polio-certificate-pakistan/">How to Get a Polio Certificate in Pakistan</a></li><li><a href="/about/">About CertRoute</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/yellow-fever-matrix/">Yellow Fever Certificate: Which Countries Require It?</a></li><li><a href="/matrix/">Route Matrix</a></li></ul></section>
+<div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+<section class="sisters wrap">
+  <p class="eyebrow">Related</p>
+  <h2>Related sites</h2>
+  <div class="sister-grid"><a class="sister-card" data-reveal style="--sc:#0066FF" href="https://arrival-atlas.pages.dev"><span class="sister-mark">A</span><span class="sister-body"><strong>Arrival Atlas</strong><span>Digital arrival forms for every country, with your personal filing window</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#FFD500" href="https://eta-atlas.pages.dev"><span class="sister-mark">E</span><span class="sister-body"><strong>ETA Atlas</strong><span>Every electronic travel authorisation (ETIAS, ETA, ESTA) checked for your trip</span></span><span class="sister-go">Open →</span></a><a class="sister-card" data-reveal style="--sc:#00695C" href="https://travel-rules-wire.pages.dev"><span class="sister-mark">T</span><span class="sister-body"><strong>Travel Rules Wire</strong><span>Travel rule changes, logged and dated as they happen</span></span><span class="sister-go">Open →</span></a></div>
+</section>
+
+<footer class="site-foot">
+  <p><strong>CertRoute</strong> — the right certificates for the route you are actually flying. Rules checked 11 December 2026.</p>
+  <p class="small">CertRoute gives general information from official health and border sources, checked on the date shown. It is not medical or legal advice. Vaccination decisions belong with your doctor; entry decisions belong to the border authority.</p>
+  <p class="small"><a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/a59e08d38a721b832cd599c4eac21231" target="_blank" rel="sponsored noopener">Sponsored</a></p>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/motion.js" defer></script>
+</body>
+</html>

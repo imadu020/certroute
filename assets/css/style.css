@@ -253,3 +253,17 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 @media (max-width:640px){
   table:not(.matrix-table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
+
+/* ===== 11 Dec 2026: timeline planner + print one-pager ===== */
+.tp-pick{border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s2) var(--s3);margin:var(--s2) 0;background:#fff;box-shadow:var(--sh-1)}
+.tp-pick legend{font-weight:700;padding:0 8px}
+.tp-pick label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-weight:600}
+.tp-pick input{width:24px;height:24px;accent-color:var(--brand);flex:0 0 auto}
+@media print{
+  .site-head,.ad-slot,.sisters,.site-foot,.fleet-dir,.btn,.btn-on-deep{display:none!important}
+  body{font-size:12pt}
+  main>*{max-width:none}
+  section{padding:12px 0}
+  .hero,.verdict,.myroute{box-shadow:none}
+  a{color:#000;text-decoration:none}
+}
