@@ -267,3 +267,26 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
   .hero,.verdict,.myroute{box-shadow:none}
   a{color:#000;text-decoration:none}
 }
+
+
+/* DESIGN REBUILD 16DEC batch7b — CertRoute: certificate + route line.
+   Solid deep-red field with a dotted route and stops along its foot,
+   checker as a bordered certificate, cards with a seal corner. */
+.hero-band{background:var(--brand-deep);position:relative;padding-top:clamp(36px,5vw,56px)}
+.hero-band::after{content:"";position:absolute;left:24px;right:24px;bottom:16px;height:14px;background-image:radial-gradient(circle at 7px 7px,#fff 4px,transparent 5px);background-size:64px 14px;background-repeat:repeat-x;opacity:.75}
+.hero-band h1 span,.hero h1 span{color:#FFC9C9;text-decoration:underline dashed rgba(255,201,201,.7) 3px;text-underline-offset:9px}
+.checker-panel{background:#fff;border:2px solid var(--brand);outline:1px solid var(--line);outline-offset:5px;border-radius:6px;box-shadow:0 26px 50px -24px rgba(0,0,0,.5)}
+.route-panel{border-left:4px dotted var(--brand)}
+.card{border-radius:8px;box-shadow:0 10px 26px -18px rgba(92,18,18,.45);transition:transform .18s var(--ease);position:relative}
+.card::before{content:"";position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:50%;border:2px dashed var(--brand);opacity:.55}
+.card:hover{transform:translateY(-3px)}
+.proof-row .stat b{font-variant-numeric:tabular-nums}
+.site-head{border-bottom:3px solid var(--brand)}
+
+.eyebrow,.kicker{text-transform:none;letter-spacing:.02em;font-size:13.5px}
+.eyebrow::before{content:"";display:inline-block;width:9px;height:9px;background:var(--brand);margin-right:9px;vertical-align:-1px}
+.on-deep .eyebrow::before,.hero-home .eyebrow::before,.hero-band .eyebrow::before,.closing-band .eyebrow::before{background:#fff}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+::selection{background:var(--brand);color:#fff}
+.ad-slot.native-slot{min-height:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

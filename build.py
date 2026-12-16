@@ -1140,6 +1140,150 @@ PAGES["404.html"] = head("Page not found — CertRoute", "That page is not here.
 <p><a class="btn" href="/">Open the route checker</a></p></section>""" + foot()
 
 
+
+
+# --- Ads/design fix 16 Dec 2026 (batch7b) postprocessor ---
+# Sequential-loader placements kept on rebuild: leader below hero,
+# Native near tool/result (one/page), 300x250 mid/end, cache-busts.
+# Idempotent; existing Adsterra keys only (keys live in ads.js).
+from html.parser import HTMLParser as _HTMLParser
+LEADER = '<div class="ad-slot leader-slot" data-slot="page-top"></div>'
+NATIVE = '<div class="ad-slot native-slot" data-slot="native"></div>'
+BOTTOM = '<div class="ad-slot" data-slot="page-bottom"></div>'
+SKIP_H2 = ("all our websites", "related sites", "answer in 10 seconds", "related pages")
+HOME_ANCHORS = ["Browse it all instead", "Before you choose a country", "Changed recently",
+                "Stickman video maker — FAQ"]
+VOID = {"meta","link","img","br","hr","input","source","area","base","col","embed","track","wbr"}
+
+class HeroFinder(_HTMLParser):
+    def __init__(self, html):
+        super().__init__(convert_charrefs=False)
+        self.html = html
+        self.line_starts = [0]
+        for m in re.finditer("\n", html): self.line_starts.append(m.end())
+        self.stack = []          # (tag, is_hero)
+        self.hero_end = None
+        self.hero_seen = False
+    def off(self):
+        line, col = self.getpos()
+        return self.line_starts[line-1] + col
+    def handle_starttag(self, tag, attrs):
+        if tag in VOID: return
+        cls = dict(attrs).get("class", "") or ""
+        toks = cls.split()
+        is_hero = (not self.hero_seen) and any(t in toks for t in
+                    ("hero", "hero-home", "hero-band", "page-hero", "showcase"))
+        if is_hero: self.hero_seen = True
+        self.stack.append((tag, is_hero))
+    def handle_startendtag(self, tag, attrs): pass
+    def handle_endtag(self, tag):
+        # pop to matching tag
+        for i in range(len(self.stack)-1, -1, -1):
+            if self.stack[i][0] == tag:
+                popped = self.stack[i:]
+                del self.stack[i:]
+                if any(h for _, h in popped) and self.hero_end is None:
+                    end = self.html.find(">", self.off())
+                    self.hero_end = end + 1 if end >= 0 else self.off()
+                break
+
+def hero_end(html):
+    p = HeroFinder(html)
+    try: p.feed(html)
+    except Exception: pass
+    if p.hero_end: return p.hero_end
+    m = re.search(r"</h1>", html)
+    if not m: return None
+    end = m.end()
+    m2 = re.match(r"\s*<p[^>]*>.*?</p>", html[end:], re.S)
+    if m2: end += m2.end()
+    return end
+
+def insert_before_h2(html, h2_start):
+    """Insert NATIVE before enclosing <section if it starts shortly before the h2."""
+    sec = html.rfind("<section", 0, h2_start)
+    if sec >= 0 and h2_start - sec < 500 and "</section>" not in html[sec:h2_start] \
+       and "<h2" not in html[sec:h2_start]:
+        return html[:sec] + NATIVE + "\n" + html[sec:]
+    return html[:h2_start] + NATIVE + "\n" + html[h2_start:]
+
+def fix_ads_html(html):
+    # cache-bust
+    html = re.sub(r'(style\.css|maker\.css|showcase\.css)(\?v=[^"\']*)?', r'\1?v=design16b7', html)
+    html = re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16b7', html)
+    title = re.search(r"<title>([^<]*)</title>", html)
+    is404 = bool(title and ("404" in title.group(1) or "not found" in title.group(1).lower()))
+    he = hero_end(html)
+    # --- leader: move below hero / add if missing (404: drop it, page is tiny)
+    m = re.search(r'<div class="ad-slot leader-slot" data-slot="page-top"></div>', html)
+    if is404 and m:
+        html = html[:m.start()] + html[m.end():]
+        m = None
+    if he:
+        if m and m.start() < he:
+            html = html[:m.start()] + html[m.end():]
+            he = hero_end(html)
+            html = html[:he] + "\n" + LEADER + "\n" + html[he:]
+        elif not m and not is404:
+            html = html[:he] + "\n" + LEADER + "\n" + html[he:]
+    # --- native: one per page, near tool/result
+    if 'data-slot="native"' not in html and not is404:
+        placed = False
+        if "<!-- EXPORT -->" in html:  # SoundMint home: before export card, after studio/result
+            html = html.replace("<!-- EXPORT -->", NATIVE + "\n  <!-- EXPORT -->", 1)
+            placed = True
+        if not placed:
+            for anchor in HOME_ANCHORS:
+                i = html.find(anchor)
+                if i >= 0:
+                    h2 = html.rfind("<h2", 0, i)
+                    if h2 >= 0:
+                        html = insert_before_h2(html, h2); placed = True; break
+        if not placed:
+            he = hero_end(html) or 0
+            cands = []
+            for m2 in re.finditer(r"<h2[^>]*>(.*?)</h2>", html, re.S):
+                txt = re.sub(r"<[^>]+>", "", m2.group(1)).strip().lower()
+                if m2.start() > he and not any(s in txt for s in SKIP_H2):
+                    cands.append(m2.start())
+            # candidate points: 2nd h2 onward, then 1st h2, then before
+            # in-content/results, then before page-bottom. Pick the first
+            # with real content between it and every other slot.
+            points = [(p, True) for p in cands[1:]] + [(cands[0], True)] if cands else []
+            for slot in ("in-content", "results", "page-bottom"):
+                i = html.find('data-slot="%s"' % slot)
+                if i >= 0:
+                    points.append((html.rfind("<div", 0, i), False))
+            slot_pos = [m3.start() for m3 in re.finditer(r'data-slot=', html)]
+            def dist(pos, sp):
+                lo, hi = min(pos, sp), max(pos, sp)
+                return len(re.sub(r"<[^>]+>", "", html[lo:hi]).strip())
+            def separated(pos):
+                # ignore the slot this point sits directly in front of
+                return all(dist(pos, sp) >= 240 for sp in slot_pos
+                           if not (0 <= sp - pos < 80))
+            for pos, is_h2 in points:
+                if separated(pos):
+                    html = insert_before_h2(html, pos) if is_h2 else \
+                        html[:pos] + NATIVE + "\n" + html[pos:]
+                    placed = True
+                    break
+            if not placed and points:  # short page: maximise distance to other slots
+                def min_dist(pos):
+                    ds = [dist(pos, sp) for sp in slot_pos if not (0 <= sp - pos < 80)]
+                    return min(ds) if ds else 9999
+                pos, is_h2 = max(points, key=lambda pt: min_dist(pt[0]))
+                html = insert_before_h2(html, pos) if is_h2 else \
+                    html[:pos] + NATIVE + "\n" + html[pos:]
+    # --- page-bottom + loader script for pages that had no ads at all
+    if 'data-slot="page-bottom"' not in html and not is404:
+        i = html.find("</main>")
+        if i < 0: i = html.find("<footer")
+        if i >= 0: html = html[:i] + BOTTOM + "\n" + html[i:]
+    if "ads.js" not in html and not is404 and 'data-slot=' in html:
+        html = html.replace("</body>", '<script src="/assets/js/ads.js?v=adsfix16b7" defer></script>\n</body>', 1)
+    return html
+
 def build():
     _titles = {}
     for _rel, _h in PAGES.items():
@@ -1171,7 +1315,7 @@ def build():
         path = os.path.join(ROOT, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            f.write(html)
+            f.write(fix_ads_html(html))
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{u}</loc><lastmod>2026-12-16</lastmod></url>" for u in sorted(urls)]
