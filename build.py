@@ -7,7 +7,7 @@ import json, os, re
 
 BASE = "https://certroute.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CHECKED = "11 December 2026"
+CHECKED = "16 December 2026"
 DISCLAIMER = ("CertRoute gives general information from official health and border sources, "
               "checked on the date shown. It is not medical or legal advice. Vaccination decisions "
               "belong with your doctor; entry decisions belong to the border authority.")
@@ -19,7 +19,8 @@ NAV = [("Route checker", "/"), ("Yellow fever", "/yellow-fever-matrix/"), ("Poli
 
 def head(title, desc, path, ld_extra="", noindex=False):
     url = BASE + path
-    ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"CertRoute","url":"' + BASE + '/"}')
+    ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"CertRoute","url":"' + BASE + '/",'
+          '"publisher":{"@type":"Organization","name":"CertRoute","logo":{"@type":"ImageObject","url":"' + BASE + '/logo.png"}}}')
     robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
     canon = '' if noindex else f'<link rel="canonical" href="{url}">'
     return f"""<!DOCTYPE html>
@@ -44,18 +45,16 @@ gtag('config', 'G-D4XEZLD08K');
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image" content="{BASE}/og-image.png">
 <meta property="og:image:alt" content="CertRoute — vaccine certificate route checker">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{BASE}/assets/og.png">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<meta name="twitter:image" content="{BASE}/og-image.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#C62828">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -274,12 +273,12 @@ PAGES["index.html"] = page(
   <p class="eyebrow">Vaccine certificates · Route checker</p>
   <h1>The right certificates <span>for your route.</span></h1>
   <p class="lede">A yellow fever certificate is not “for Africa” and a polio certificate is not “for Pakistanis” — each belongs to a specific route, with a specific validity window. One wrong date and the paper is worthless at the desk. Check your exact route.</p>
-  <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 14 route guides below, against rules checked 11 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device — one per traveller in the certificate wallet. Prefer to browse? <a href="/matrix/">The full route matrix</a> shows every origin × destination verdict in one grid.</p>
+  <p class="small"><strong>Free — no sign-up, nothing leaves your device.</strong> The checker covers 16 origin options × 19 destinations × 7 trip types, plus the 16 route guides below, against rules checked 16 December 2026. Honest limit: it covers the certificates in its rule set — your airline and the destination’s health authority have the final word. Save a route and it becomes <a href="#checker">your own tick-off checklist</a> on this device — one per traveller in the certificate wallet. Prefer to browse? <a href="/matrix/">The full route matrix</a> shows every origin × destination verdict in one grid.</p>
   <div class="proof-row">
     <div class="stat"><span class="stat-n">16</span><span class="stat-l">origin options</span></div>
     <div class="stat"><span class="stat-n">19</span><span class="stat-l">destinations</span></div>
     <div class="stat"><span class="stat-n">7</span><span class="stat-l">trip types</span></div>
-    <div class="stat"><span class="stat-n">14</span><span class="stat-l">route guides</span></div>
+    <div class="stat"><span class="stat-n">16</span><span class="stat-l">route guides</span></div>
   </div>
   </div>
 </section>
@@ -314,6 +313,8 @@ PAGES["index.html"] = page(
     <div class="card"><h3>Afghanistan → Pakistan</h3><p>Polio at both ends of the world’s last endemic corridor. <a href="/afghanistan-to-pakistan/">The route →</a></p></div>
     <div class="card"><h3>The yellow booklet</h3><p>Getting the ICVP — where, for how much, and why the printed certificate beats the app. <a href="/icvp-booklet/">Get the booklet →</a></p></div>
     <div class="card"><h3>When should you vaccinate?</h3><p>Enter your travel date and get the exact dose window for every certificate — earliest and latest dates, and whether the window is still open. <a href="/vaccination-timeline-planner/">Plan your timeline →</a></p></div>
+    <div class="card"><h3>Who needs a polio certificate?</h3><p>Resident, child, visitor staying under 4 weeks, domestic flight — pick your case and get a plain yes/no for leaving Pakistan, plus how long the certificate stays valid. <a href="/who-needs-polio-certificate-pakistan/">Check your case →</a></p></div>
+    <div class="card"><h3>No polio certificate at departure?</h3><p>What happens at check-in without one, and why an airport dose cannot fix a 4-week rule. <a href="/no-polio-certificate-at-departure/">What happens →</a></p></div>
     <div class="card"><h3>Polio certificate, step by step</h3><p>How to get the NADRA/NIMS polio certificate in Pakistan: dose, CNIC record, Rs 100 fee, PDF download — and the children/B-Form rules. <a href="/how-to-get-polio-certificate-pakistan/">The steps →</a></p></div>
   </div>
   <p class="eyebrow">Rule changes</p>
@@ -345,7 +346,18 @@ PAGES["index.html"] = page(
   <p><a class="btn-on-deep" href="#checker">Check your route</a></p>
   <p class="small">CertRoute gives general information from official health and border sources — it is not medical or legal advice. Your airline and the destination’s health authority have the final word.</p>
   </div>
-</section>""", TOOL_LD + FAQ_LD)
+</section>
+<section>
+  <p class="eyebrow">Answer in 10 seconds</p>
+  <h2>Answer in 10 seconds</h2>
+  <h3>Is a polio vaccine needed to leave Pakistan?</h3>
+  <p>Yes — a dose 4 weeks to 12 months before departure on the NADRA-integrated certificate, under the exit rule checked 16 December 2026. <a href="/who-needs-polio-certificate-pakistan/">Who exactly needs one →</a></p>
+  <h3>What if I have no polio certificate on exit from Pakistan?</h3>
+  <p>You risk being stopped at airline check-in, and a same-day dose cannot meet the 4-week rule. Get certified inside the window before travelling. <a href="/no-polio-certificate-at-departure/">What happens →</a></p>
+  <h3>Which vaccines are required for Umrah?</h3>
+  <p>Meningococcal ACYW at least 10 days before arrival for every pilgrim, plus polio rules for affected-country travellers. Check your route for the full list.</p>
+</section>
+""", TOOL_LD + FAQ_LD)
 
 PAGES["yellow-fever-matrix/index.html"] = page(
     "Yellow Fever Certificate: Which Countries Require It?",
@@ -950,6 +962,155 @@ PAGES["how-to-get-polio-certificate-pakistan/index.html"] = page(
      "The vaccine is free and the official certificate fee is a one-time Rs 100 through NIMS."),
 ]) + '<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to get a polio certificate in Pakistan","step":[{"@type":"HowToStep","name":"Take the dose","text":"Take a polio dose 4 weeks to 12 months before departure at a centre that records into NIMS."},{"@type":"HowToStep","name":"Record against CNIC","text":"Make sure the dose is entered in NIMS against your 13-digit CNIC or the child B-Form number."},{"@type":"HowToStep","name":"Open NIMS","text":"Open nims.nadra.gov.pk and choose the polio / other-vaccination certificate."},{"@type":"HowToStep","name":"Enter details","text":"Enter CNIC, issue date, vaccine, name, passport number and nationality."},{"@type":"HowToStep","name":"Pay Rs 100","text":"Pay the one-time Rs 100 certificate fee."},{"@type":"HowToStep","name":"Download and print","text":"Download the PDF certificate and print two copies."}]}</script>')
 
+PAGES["no-polio-certificate-at-departure/index.html"] = page(
+    "No Polio Certificate at Departure from Pakistan? What Happens | CertRoute",
+    "Leaving Pakistan without a polio certificate: the 4-weeks-to-12-months rule, the NADRA certificate, and what to do before check-in.",
+    "/no-polio-certificate-at-departure/", """
+<section class="hero"><h1>What if I have no polio certificate <span>when leaving Pakistan?</span></h1>
+<p class="lede">Do not leave this to the airport. Pakistan’s exit rule requires a polio dose given 4 weeks to 12 months before departure, recorded on the NADRA-integrated certificate. Without it, you risk being stopped at check-in — the airline desk checks certificates before the border does.</p></section>
+<section>
+<h2>The rule, plainly</h2>
+<ul>
+<li>A polio dose <strong>4 weeks to 12 months before departure</strong>.</li>
+<li>Recorded on the <strong>NADRA-integrated certificate</strong> (via NIMS, Rs 100 at the time our rules were checked, 16 December 2026).</li>
+<li>Enforcement for Hajj and Umrah pilgrims became mandatory from 14 September 2026, starting Karachi, then Peshawar, Islamabad and Lahore, and is expanding.</li>
+</ul>
+<p>Full detail: <a href="/polio-leaving-pakistan/">polio — leaving Pakistan</a>, <a href="/who-needs-polio-certificate-pakistan/">who needs one</a> and <a href="/how-to-get-polio-certificate-pakistan/">how to get the certificate</a>.</p>
+<h2>What happens at the airport without one</h2>
+<p>We will not invent a guaranteed outcome: enforcement varies by airport, airline and trip type, and officials have the final word. What is certain is that check-in staff verify certificates first (see <a href="/airlines-check-first/">airlines check first</a>), and a dose given at the airport cannot satisfy a rule that requires the dose 4 weeks before travel. The safe move is to get vaccinated and certified inside the window, before you travel.</p>
+<h2>Umrah and Hajj travellers</h2>
+<p>Pilgrims need more than polio: meningococcal ACYW at least 10 days before arrival, plus Saudi’s own polio arrival rule. Run your exact route in the checker and read <a href="/umrah-hajj-certificates/">Umrah &amp; Hajj certificates</a> before booking.</p>
+<h2>Questions, answered</h2>
+<h3>Is a polio vaccine needed to leave Pakistan?</h3>
+<p>Yes — a dose 4 weeks to 12 months before departure on the NADRA-integrated certificate, under the exit rule checked 16 December 2026.</p>
+<h3>What if I have no polio certificate on exit from Pakistan?</h3>
+<p>You risk being stopped at airline check-in, and a same-day dose cannot meet the 4-week rule. Get certified inside the window before travelling.</p>
+<h3>Which vaccines are required for Umrah?</h3>
+<p>Meningococcal ACYW at least 10 days before arrival for every pilgrim, plus polio rules for affected-country travellers. Check your route for the full list.</p>
+<h3>How long is a yellow fever certificate valid?</h3>
+<p>For life, from day 10 after vaccination. See our <a href="/validity-windows/">validity windows</a> page for every certificate.</p>
+</section>""", faq_ld([
+    ("Is a polio vaccine needed to leave Pakistan?",
+     "Yes — a dose 4 weeks to 12 months before departure on the NADRA-integrated certificate, under the exit rule checked 16 December 2026."),
+    ("What if I have no polio certificate on exit from Pakistan?",
+     "You risk being stopped at airline check-in, and a same-day dose cannot meet the 4-week rule. Get certified inside the window before travelling."),
+    ("Which vaccines are required for Umrah?",
+     "Meningococcal ACYW at least 10 days before arrival for every pilgrim, plus polio rules for affected-country travellers. Check your route for the full list."),
+    ("How long is a yellow fever certificate valid?",
+     "For life, from day 10 after vaccination."),
+]))
+
+WHO_FAQ = [
+    ("Who needs a polio certificate to travel from Pakistan?",
+     "Residents of Pakistan travelling internationally at any age, and visitors who have stayed in Pakistan longer than 4 weeks. The dose must be 4 weeks to 12 months before departure, on the NADRA-integrated certificate."),
+    ("Do children need a polio certificate to leave Pakistan?",
+     "Yes — the exit rule covers all ages, including infants. A child's dose is recorded against their B-Form number in NIMS."),
+    ("I visited Pakistan for less than 4 weeks. Do I need one?",
+     "No — visitors who stayed in Pakistan for less than 4 weeks are outside the exit rule. If your stay passes 4 weeks before you fly out, the rule applies to you."),
+    ("How long is a polio certificate valid in Pakistan?",
+     "The dose counts for 12 months: it must fall between 4 weeks and 12 months before departure. The PDF stays in your NIMS record, but a dose older than 12 months no longer meets the rule — take a fresh dose and download a new certificate."),
+    ("Is a polio certificate needed for domestic flights or to enter Pakistan?",
+     "No. The certificate is an exit rule for international departures from Pakistan; domestic flights inside Pakistan and entering Pakistan do not require it."),
+]
+PAGES["who-needs-polio-certificate-pakistan/index.html"] = page(
+    "Who Needs a Polio Certificate to Leave Pakistan?",
+    "Resident, child, visitor under 4 weeks, domestic flight: who needs Pakistan's NADRA polio certificate, who does not, and how long it stays valid.",
+    "/who-needs-polio-certificate-pakistan/", """
+<section class="hero"><h1>Who needs a polio certificate <span>to leave Pakistan?</span></h1>
+<p class="lede">Short answer: everyone who lives in Pakistan and flies out internationally — any age — plus visitors who stayed longer than 4 weeks. Pick your case below for the plain yes or no.</p></section>
+<section>
+<p class="eyebrow">Answer in 10 seconds</p>
+<h2>Answer in 10 seconds</h2>
+<ul>
+<li><strong>Live in Pakistan, flying abroad:</strong> yes, at any age — dose 4 weeks to 12 months before departure, NADRA-integrated certificate (Rs 100 via NIMS).</li>
+<li><strong>Visiting Pakistan:</strong> only if your stay is longer than 4 weeks.</li>
+<li><strong>Domestic flight, or entering Pakistan:</strong> no — this is an exit rule only.</li>
+<li><strong>How long valid:</strong> the dose counts for 12 months; older than that, take a fresh dose.</li>
+</ul>
+<h2>Check your case</h2>
+<div class="tool-grid">
+  <label>I am travelling as
+    <select id="who-case">
+      <option value="resident">A resident of Pakistan flying abroad</option>
+      <option value="child">A child / infant leaving Pakistan</option>
+      <option value="visitor-long">A visitor who stayed in Pakistan over 4 weeks</option>
+      <option value="visitor-short">A visitor who stayed in Pakistan under 4 weeks</option>
+      <option value="umrah">An Umrah or Hajj pilgrim from Pakistan</option>
+      <option value="domestic">A domestic flight inside Pakistan</option>
+      <option value="entering">Entering Pakistan from abroad</option>
+    </select>
+  </label>
+</div>
+<div id="who-result" aria-live="polite"></div>
+<p><button type="button" class="btn" id="who-copy">Copy my verdict</button> <button type="button" class="btn" id="who-clear">Clear saved case</button> <span id="who-note" class="small" aria-live="polite"></span></p>
+<p class="small">Free · No sign-up · Runs on your device — your pick is saved only in this browser, and Clear removes it. Rules checked 16 December 2026; your airline and the border authority have the final word.</p>
+<script>
+var WHO = {
+  "resident": ["YES — you need one", "Residents travelling internationally need a polio dose 4 weeks to 12 months before departure, on the NADRA-integrated certificate (Rs 100 via NIMS)."],
+  "child": ["YES — children need one too", "The exit rule covers all ages, including infants. The child's dose is recorded against their B-Form number in NIMS; dose 4 weeks to 12 months before departure."],
+  "visitor-long": ["YES — you need one", "Visitors who stayed in Pakistan longer than 4 weeks fall under the same exit rule: dose 4 weeks to 12 months before departure, NADRA-integrated certificate."],
+  "visitor-short": ["NO — outside the rule", "Visitors who stayed in Pakistan for less than 4 weeks do not need the exit certificate. If your stay passes 4 weeks before you fly out, the rule starts applying to you."],
+  "umrah": ["YES — and meningococcal too", "Pilgrims need the polio certificate (NADRA-integrated, mandatory at check-in since 14 September 2026, Karachi first) plus meningococcal ACYW at least 10 days before arrival in Saudi Arabia."],
+  "domestic": ["NO — domestic flights are exempt", "The polio certificate is for international departures only. Flights inside Pakistan do not require it."],
+  "entering": ["NO — it is an exit rule", "Entering Pakistan does not require a polio certificate. The check happens when you leave Pakistan on an international flight."]
+};
+(function () {
+  var sel = document.getElementById("who-case"), out = document.getElementById("who-result"), note = document.getElementById("who-note");
+  try { var saved = localStorage.getItem("certroute-who-case"); if (saved && WHO[saved]) sel.value = saved; } catch (e) {}
+  function render() {
+    var v = WHO[sel.value];
+    out.innerHTML = "";
+    var d = document.createElement("div"); d.className = "verdict";
+    var h = document.createElement("strong"); h.textContent = v[0];
+    var p = document.createElement("p"); p.textContent = v[1];
+    d.appendChild(h); d.appendChild(p); out.appendChild(d);
+    try { localStorage.setItem("certroute-who-case", sel.value); } catch (e) {}
+  }
+  sel.addEventListener("change", render); render();
+  document.getElementById("who-copy").addEventListener("click", function () {
+    var v = WHO[sel.value];
+    var text = v[0] + " — " + v[1] + " (CertRoute, rules checked 16 December 2026: https://certroute.pages.dev/who-needs-polio-certificate-pakistan/)";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { note.textContent = "Copied."; }, function () { note.textContent = text; });
+    } else { note.textContent = text; }
+  });
+  document.getElementById("who-clear").addEventListener("click", function () {
+    try { localStorage.removeItem("certroute-who-case"); } catch (e) {}
+    note.textContent = "Saved case cleared from this device.";
+  });
+})();
+</script>
+<h2>Who needs it, who does not — the whole table</h2>
+<table>
+<tr><th>Traveller</th><th>Polio certificate to leave Pakistan?</th></tr>
+<tr><td>Resident, any age, international flight</td><td><strong>Yes</strong> — dose 4 weeks–12 months before departure</td></tr>
+<tr><td>Child or infant (B-Form)</td><td><strong>Yes</strong> — all ages covered</td></tr>
+<tr><td>Visitor, stayed over 4 weeks</td><td><strong>Yes</strong> — same exit rule</td></tr>
+<tr><td>Visitor, stayed under 4 weeks</td><td>No</td></tr>
+<tr><td>Umrah / Hajj pilgrim</td><td><strong>Yes</strong> — plus meningococcal ACYW 10+ days before arrival</td></tr>
+<tr><td>Domestic flight inside Pakistan</td><td>No</td></tr>
+<tr><td>Entering Pakistan</td><td>No — exit rule only</td></tr>
+</table>
+<p class="small">Honest limit: enforcement has been expanding airport by airport since 14 September 2026 (Karachi first, then Peshawar, Islamabad and Lahore, Umrah/Hajj checked first). An airline can read the rule more strictly than this table — carrying the certificate is the safe move whenever your case says yes.</p>
+<h2>How long is it valid — and how renewal works</h2>
+<p>The dose counts for <strong>12 months</strong>: it must fall between 4 weeks and 12 months before your departure. The PDF itself stays in your NIMS record permanently, but once the dose is older than 12 months it no longer meets the rule. Renewal is simple: take a fresh dose at a centre that records into NIMS, then download a new certificate (Rs 100) — the <a href="/how-to-get-polio-certificate-pakistan/">step-by-step guide</a> walks through it. Not sure your dates fit? Use the <a href="/validity-windows/">validity checker</a> or the <a href="/vaccination-timeline-planner/">timeline planner</a>. Travelling without one? Read <a href="/no-polio-certificate-at-departure/">what happens at departure</a> first.</p>
+<div dir="rtl" lang="ur">
+<h2>اردو میں خلاصہ</h2>
+<p>پاکستان سے بیرونِ ملک جانے والے ہر رہائشی کو — ہر عمر میں، بچوں سمیت — پولیو سرٹیفکیٹ چاہیے: خوراک روانگی سے 4 ہفتے سے 12 ماہ پہلے کی ہو اور سرٹیفکیٹ نادرا (NIMS) سے جاری شدہ ہو، فیس 100 روپے۔ جو مہمان پاکستان میں 4 ہفتے سے زیادہ ٹھہرے، اس پر بھی یہی اصول لاگو ہوتا ہے؛ 4 ہفتے سے کم قیام، ملکی پرواز، یا پاکستان میں داخلے کے لیے سرٹیفکیٹ درکار نہیں۔ خوراک 12 ماہ تک کارآمد رہتی ہے، اس کے بعد نئی خوراک لینی ہوگی۔</p>
+</div>
+<h2>Questions, answered</h2>
+<h3>Who needs a polio certificate to travel from Pakistan?</h3>
+<p>Residents of Pakistan travelling internationally at any age, and visitors who have stayed in Pakistan longer than 4 weeks. The dose must be 4 weeks to 12 months before departure, on the NADRA-integrated certificate.</p>
+<h3>Do children need a polio certificate to leave Pakistan?</h3>
+<p>Yes — the exit rule covers all ages, including infants. A child's dose is recorded against their B-Form number in NIMS.</p>
+<h3>I visited Pakistan for less than 4 weeks. Do I need one?</h3>
+<p>No — visitors who stayed in Pakistan for less than 4 weeks are outside the exit rule. If your stay passes 4 weeks before you fly out, the rule applies to you.</p>
+<h3>How long is a polio certificate valid in Pakistan?</h3>
+<p>The dose counts for 12 months: it must fall between 4 weeks and 12 months before departure. The PDF stays in your NIMS record, but a dose older than 12 months no longer meets the rule — take a fresh dose and download a new certificate.</p>
+<h3>Is a polio certificate needed for domestic flights or to enter Pakistan?</h3>
+<p>No. The certificate is an exit rule for international departures from Pakistan; domestic flights inside Pakistan and entering Pakistan do not require it.</p>
+</section>""", faq_ld(WHO_FAQ))
+
 PAGES["about/index.html"] = page(
     "About CertRoute — Sources and Method",
     "CertRoute checks vaccine-certificate rules route by route from WHO/IHR sources, Saudi MoH pilgrim requirements and national health notices — dated on every page.",
@@ -1013,7 +1174,7 @@ def build():
             f.write(html)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>" for u in sorted(urls)]
+    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-16</lastmod></url>" for u in sorted(urls)]
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm) + "\n")
