@@ -58,8 +58,8 @@ gtag('config', 'G-D4XEZLD08K');
 <meta name="theme-color" content="#C62828">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
 </head>
@@ -1239,7 +1239,7 @@ def insert_before_h2(html, h2_start):
 
 def fix_ads_html(html):
     # cache-bust
-    html = re.sub(r'(style\.css|maker\.css|showcase\.css)(\?v=[^"\']*)?', r'\1?v=design16b7', html)
+    html = re.sub(r'(style\.css|maker\.css|showcase\.css)(\?v=[^"\']*)?', r'\1?v=rounded18', html)
     html = re.sub(r'ads\.js(\?v=[^"\']*)?', 'ads.js?v=adsfix16b7', html)
     title = re.search(r"<title>([^<]*)</title>", html)
     is404 = bool(title and ("404" in title.group(1) or "not found" in title.group(1).lower()))
